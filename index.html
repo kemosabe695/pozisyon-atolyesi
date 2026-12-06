@@ -182,7 +182,7 @@ p{margin:6px 0}
 </header>
 
 <nav id="drawer" aria-label="Ana menü">
- <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.8.6 taslak</span></div>
+ <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.8.7 taslak</span></div>
  <button class="di" data-go="home">Ana ekran (bölge seç)</button>
  <button class="di" data-go="quiz">Quiz <small>8 soru</small></button>
  <button class="di" data-go="prog">İlerleme</button>
@@ -289,7 +289,7 @@ let ENH=ld('enh',true),LOOK=ld('look','out'),TMODE=ld('tmode','par'),Q=ld('q',1)
 // Arayüz Türkçe yazılır; İngilizce seçiliyse ekrana gelen her metin bu sözlük ve kurallarla çevrilir.
 // Çekim adımları ve "yakında" çekim adları içerik olarak sonra çevrilecek.
 const EN={
-'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.8.6 taslak':'Radiographic positioning practice · v0.8.6 draft',
+'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.8.7 taslak':'Radiographic positioning practice · v0.8.7 draft',
 'Ana ekran (bölge seç)':'Home (choose region)','Quiz':'Quiz','8 soru':'8 questions','İlerleme':'Progress','Premium':'Premium','taslak':'draft',
 'Ayarlar':'Settings','Hakkında ve kaynaklar':'About and sources','Hakkında':'About','Gizlilik ve koşullar':'Privacy and terms','Nasıl kullanılır?':'How to use',
 'Çalışmak istediğin bölgeye dokun.':'Tap the region you want to practise.','Bölge seç':'Choose a region','Hazır':'Ready','Erkek':'Male','Kadın':'Female','Dış':'Outer','Saydam':'See-through','Kemik':'Bone',
@@ -343,7 +343,7 @@ const EN={
 'Doğru pozisyonu göster':'Show correct position','Şimdi sen dene':'Now you try','Kontrol et':'Check','Baştan başla':'Start over',
 'Hasta anatomik duruşta.':'Patient is in anatomical position. Position for','için konumlandır, sonra kontrol et. Takılırsan "Rehber"e bak.':', then check. If stuck, see "Guide".',
 'Mükemmel. Görüntüyü hedefle karşılaştır.':'Perfect. Compare the image with the target.','"Hedef (hayalet)" ile doğru pozu görebilirsin.':'Use "Target (ghost)" to see the correct pose.',
-'Tüp açısı uygun (dik)':'Tube angle OK (perpendicular)','✓ Doğru pozisyon':'✓ Correct position','Yukarı':'Up','Aşağı':'Down','Kol iç':'Arm int.','Kol dış':'Arm ext.',
+'Tüp açısı uygun (dik)':'Tube angle OK (perpendicular)','Sol taraf çekimleri hazırlanıyor. Şu an yalnızca sağ taraf için gerçek BT verisi var.':'Left-side views are in preparation. Real CT data is currently available for the right side only.','Sağ tarafla çalış':'Practise on the right side','Aynı çekimler, hastanın sağ tarafı':'Same views, patient\'s right side','✓ Doğru pozisyon':'✓ Correct position','Yukarı':'Up','Aşağı':'Down','Kol iç':'Arm int.','Kol dış':'Arm ext.',
 'Hasta seçili: sağa-sola sürükle = döndür.':'Patient selected: drag left-right to rotate.','Tüp seçili: sürükle ya da tuşlarla taşı.':'Tube selected: drag or use the buttons.',
 'Açı sabit':'Fixed angle','Omza kilitli':'Locked to shoulder','Bu cihaz WebGL desteklemiyor.':'This device does not support WebGL.','temsili fantom':'simple phantom',
 'Omuz AP – dış rotasyon':'Shoulder AP – external rotation','Omuz AP – iç rotasyon':'Shoulder AP – internal rotation','Omuz Grashey (AP oblik)':'Shoulder Grashey (AP oblique)','Omuz skapular Y (PA oblik)':'Shoulder scapular Y (PA oblique)',
@@ -360,7 +360,7 @@ const w_=x=>W_[x]||EN[x]||x;
 const RULES=[
 [/^(\d+) çekim hazır$/,(m,a)=>`${a} ready`],[/^(\d+) çekim · yakında$/,(m,a)=>`${a} views · coming soon`],
 [/^En iyi pratik puanı: (\d+)%$/,(m,a)=>`Best practice score: ${a}%`],[/^Adım (\d+)\/(\d+)$/,(m,a,b)=>`Step ${a}/${b}`],
-[/^Bölge: (.*?)( › (.*))?$/,(m,a,b,c)=>`Region: ${w_(a)}${c?' › '+w_(c):''}`],[/^(.*) \(sağ\)$/,(m,a)=>`${w_(a)} (right)`],
+[/^Bölge: (.*?)( › (.*))?$/,(m,a,b,c)=>`Region: ${w_(a)}${c?' › '+w_(c):''}`],[/^(.*) \(sağ\)$/,(m,a)=>`${w_(a)} (right)`],[/^(.*) \(sol\)$/,(m,a)=>`${w_(a)} (left)`],
 [/^SID (\d+) cm · Tüp (.*)$/,(m,a,b)=>`SID ${a} cm · Tube ${b}`],[/^gerçek BT · (\S+), (\d+)$/,(m,a,b)=>`real CT · ${w_(a)}, ${b}`],
 [/^dış (\d+)°( \(anatomik\))?$/,(m,a,b)=>`external ${a}°${b?' (anatomical)':''}`],[/^iç (\d+)°$/,(m,a)=>`internal ${a}°`],[/^nötr \((.*)\)$/,(m,a)=>`neutral (${a})`],
 [/^(\d+)° etkilenen taraf dedektöre \((\w+)\)$/,(m,a,b)=>`${a}° affected side to detector (${b})`],[/^(\d+)° ters yöne \((\w+)\)$/,(m,a,b)=>`${a}° opposite way (${b})`],
@@ -515,21 +515,24 @@ function limbSpots(F){const J=F.j,m=(p,q,t=.5)=>[Math.round(p[0]+(q[0]-p[0])*t),
 function drawFig(){
  const F=FIG[SEX],R=LANG==='en'?'R':'Sağ',Lf=LANG==='en'?'L':'Sol';
  const [sx,sy,cx,top]=F.sk;
- const spots=Object.entries(limbSpots(F)).flatMap(([k,pts])=>pts.map(([x,y])=>{const live=REG[k].subs.some(s=>s.live);
-  return `<g class="hs${live?' live':''}" data-r="${k}" tabindex="0" role="button" aria-label="${regName(k)}">${live?`<circle class="pulse" cx="${x}" cy="${y}" r="12"/>`:''}<circle class="dot" cx="${x}" cy="${y}" r="${live?12:9}"/><circle cx="${x}" cy="${y}" r="26" fill="transparent"/></g>`})).join('');
+ const spots=Object.entries(limbSpots(F)).flatMap(([k,pts])=>pts.map(([x,y],i)=>{const sd=pts.length===2?(i?'L':'R'):'',live=REG[k].subs.some(s=>s.live)&&sd!=='L';
+  return `<g class="hs${live?' live':''}" data-r="${k}" data-s="${sd}" tabindex="0" role="button" aria-label="${regName(k)}${sd==='L'?(LANG==='en'?' (left)':' (sol)'):sd==='R'?(LANG==='en'?' (right)':' (sağ)'):''}">${live?`<circle class="pulse" cx="${x}" cy="${y}" r="12"/>`:''}<circle class="dot" cx="${x}" cy="${y}" r="${live?12:9}"/><circle cx="${x}" cy="${y}" r="26" fill="transparent"/></g>`})).join('');
  $('#fig').setAttribute('viewBox',`0 0 ${F.w} ${F.h}`);$('#fig').setAttribute('class','v-'+LOOK);
  $('#fig').innerHTML=`<image class="body" href="${F.src}" x="0" y="0" width="${F.w}" height="${F.h}"/>
  <image class="skel" href="${F.skel}" x="0" y="0" width="${F.w}" height="${F.h}"/>
  <text class="side" x="${F.side[0]}" y="${F.side[2]}" text-anchor="end">${R}</text><text class="side" x="${F.side[1]}" y="${F.side[2]}">${Lf}</text>${spots}`;
- $$('#fig .hs').forEach(g=>{g.onclick=()=>openRegion(g.dataset.r);g.onkeydown=e=>{if(e.key==='Enter')openRegion(g.dataset.r)}});
+ $$('#fig .hs').forEach(g=>{g.onclick=()=>openRegion(g.dataset.r,g.dataset.s);g.onkeydown=e=>{if(e.key==='Enter')openRegion(g.dataset.r,g.dataset.s)}});
  $$('#segSex button,#segSex2 button').forEach(b=>b.classList.toggle('on',b.dataset.v===SEX));
  $$('#segLook button,#segLook3 button').forEach(b=>b.classList.toggle('on',b.dataset.v===LOOK));
 }
 const regName=k=>LANG==='en'?REG[k].en:REG[k].n;
 const lockSvg='<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const chev='<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
-let shReg=null;
-function openRegion(k){shReg=k;const r=REG[k];
+let shReg=null,shSide='';
+function openRegion(k,side){if(side!==undefined)shSide=side;shReg=k;const r=REG[k];
+ if(shSide==='L'&&r.subs.some(s=>s.live)){$('#shT').textContent=regName(k)+' (sol)';$('#shBack').hidden=true;
+  $('#shL').innerHTML=`<p class="mut" style="margin:4px 2px 12px">Sol taraf çekimleri hazırlanıyor. Şu an yalnızca sağ taraf için gerçek BT verisi var.</p><button class="pj" data-right="1"><span class="n">Sağ tarafla çalış<small>Aynı çekimler, hastanın sağ tarafı</small></span>${chev}</button>`;
+  $('#shL [data-right]').onclick=()=>openRegion(k,'R');sheet(true);return}
  if(r.subs.length===1)return openSub(k,0,false);
  $('#shT').textContent=regName(k);$('#shBack').hidden=true;
  $('#shL').innerHTML=r.subs.map((s,i)=>`<button class="pj" data-i="${i}"><span class="n">${s.n}<small>${s.live?s.live.length+' çekim hazır':s.p.length+' çekim · yakında'}</small></span>${chev}</button>`).join('');
