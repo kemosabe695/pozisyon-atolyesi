@@ -182,7 +182,7 @@ p{margin:6px 0}
 </header>
 
 <nav id="drawer" aria-label="Ana menü">
- <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.9 taslak</span></div>
+ <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.9.1 taslak</span></div>
  <button class="di" data-go="home">Ana ekran (bölge seç)</button>
  <button class="di" data-go="quiz">Quiz <small>8 soru</small></button>
  <button class="di" data-go="prog">İlerleme</button>
@@ -289,7 +289,7 @@ let ENH=ld('enh',true),LOOK=ld('look','out'),TMODE=ld('tmode','par'),Q=ld('q',1)
 // Arayüz Türkçe yazılır; İngilizce seçiliyse ekrana gelen her metin bu sözlük ve kurallarla çevrilir.
 // Çekim adımları ve "yakında" çekim adları içerik olarak sonra çevrilecek.
 const EN={
-'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.9 taslak':'Radiographic positioning practice · v0.9 draft',
+'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.9.1 taslak':'Radiographic positioning practice · v0.9.1 draft',
 'Ana ekran (bölge seç)':'Home (choose region)','Quiz':'Quiz','8 soru':'8 questions','İlerleme':'Progress','Premium':'Premium','taslak':'draft',
 'Ayarlar':'Settings','Hakkında ve kaynaklar':'About and sources','Hakkında':'About','Gizlilik ve koşullar':'Privacy and terms','Nasıl kullanılır?':'How to use',
 'Çalışmak istediğin bölgeye dokun.':'Tap the region you want to practise.','Bölge seç':'Choose a region','Hazır':'Ready','Erkek':'Male','Kadın':'Female','Dış':'Outer','Saydam':'See-through','Kemik':'Bone',
@@ -404,11 +404,11 @@ const PROJ={
   t:{face:'AP',rot:0,arm:-45,tube:0,cx:3.9,cy:-0.9,sid:100},tol:{rot:8,arm:20,tube:5,c:2.5},
   steps:['Hasta sırtı dedektöre, AP dış rotasyondaki gibi.','Dirsek hafif bükülü, elin sırtı uyluğa (pronasyon). Epikondiller dedektöre dik = iç rotasyon.','Merkez ışın dik, korakoidin yaklaşık 2,5 cm altına.','SID 100 cm, nefes tutturulur.'],
   see:'Küçük tüberkül medialde profilde görülür; büyük tüberkül humerus başının üstüne biner.'},
- chestPA:{reg:'chest',name:'Akciğer PA',short:'Akciğer PA',det:'port',mk:'R',
+ chestPA:{reg:'chest',pose:'hips',name:'Akciğer PA',short:'Akciğer PA',det:'port',mk:'R',
   t:{face:'PA',rot:0,arm:0,tube:0,cx:0,cy:-4,sid:180},tol:{rot:4,arm:999,tube:5,c:3},
   steps:['Hasta ayakta, yüzü dedektöre (PA). Çene kaldırılır, dedektörün üst kenarına yaslanır.','Ellerin sırtı kalçaya konur, omuzlar ve dirsekler öne yuvarlanır: skapulalar akciğer alanından dışarı çıkar.','Orta sagittal düzlem dedektörün ortasında; gövde döndürülmez, omuzlar aynı seviyede.','Merkez ışın dik, orta hatta T7 hizasına (skapula alt açıları seviyesi).','SID 180 cm (kalp büyüklüğü daha doğru görünür). Derin inspiryumda, ikinci nefeste tutturulur.'],
   see:'Klavikulaların medial uçları spinöz çıkıntılara eşit uzaklıkta (rotasyon yok). Diyafram üstünde en az 10 posterior kaburga sayılır. Skapulalar akciğer alanının dışında, kostofrenik açılar görüntüde.'},
- chestLat:{reg:'chest',name:'Akciğer sol lateral',short:'Akciğer lat.',det:'port',mk:'L',
+ chestLat:{reg:'chest',pose:'up',name:'Akciğer sol lateral',short:'Akciğer lat.',det:'port',mk:'L',
   t:{face:'PA',rot:-90,arm:0,tube:0,cx:0,cy:-4,sid:180},tol:{rot:5,arm:999,tube:5,c:3},
   steps:['Hasta ayakta, sol yanı dedektöre (sol lateral: kalp dedektöre yakın, büyütme az).','Kollar başın üstüne kaldırılır; dirsekler bükülü, eller karşı dirseği tutar.','Orta koronal düzlem dedektörün ortasında; gerçek lateral, öne-arkaya dönme yok.','Merkez ışın dik, orta koronal düzlemde T7 hizasına.','SID 180 cm, derin inspiryumda nefes tutturulur. L markerini koy.'],
   see:'Arka kaburgalar neredeyse üst üste biner (rotasyon yok). Sternum profilde, retrosternal ve retrokardiyak alan açık, iki kostofrenik açı da görüntüde.'},
@@ -1016,8 +1016,15 @@ function make3D(){
   function setArm(s,deg){const sg=s==='R'?-1:1,ua=B(s+'_UpperArm'),fa=B(s+'_Forearm'),h=B(s+'_Hand');
    ua.quaternion.copy(rest[s].ua);fa.quaternion.copy(rest[s].fa);
    const r=deg*D2R;twist(ua,fa,sg*r);aim(fa,h,[sg*.06,-1,.2]);aim(h,B(s+'_Finger2'),[sg*.03,-1,.2]);twist(fa,h,sg*r);}
+  // akciğer duruşları: 'hips' = ellerin sırtı kalçada, dirsekler öne; 'up' = kollar başın üstünde, eller karşı dirseği tutar
+  const ARMP={hips:{ua:[.42,-.82,.38],fa:[-.18,-.5,-.85],h:[-.3,-.9,-.15]},up:{ua:[.2,.98,.02],fa:[-.92,.38,0],h:[-.95,.1,0]}}; // [yana(+), yukarı, öne]
+  function setPose(s,kind){const sg=s==='R'?-1:1,ua=B(s+'_UpperArm'),fa=B(s+'_Forearm'),h=B(s+'_Hand'),k=ARMP[kind];
+   ua.quaternion.copy(rest[s].ua);fa.quaternion.copy(rest[s].fa);
+   const m=v=>[sg*v[0],v[1],v[2]];
+   aim(ua,fa,m(k.ua));aim(fa,h,m(k.fa));aim(h,B(s+'_Finger2'),m(k.h));}
   setArm('L',45);
-  return {g:hold,epi,hand:null,human:true,setArm:deg=>{setArm('R',deg);root.updateMatrixWorld(true);const e=wp(B('R_Forearm')).add(root.position);epi.position.copy(e);epi.rotation.y=(45-deg)*D2R}};
+  let curPose='side';
+  return {g:hold,epi,hand:null,human:true,setPose:kind=>{if(kind===curPose&&kind!=='side')return;curPose=kind;if(kind==='side'){setArm('L',45);return}setPose('R',kind);setPose('L',kind);root.updateMatrixWorld(true)},setArm:deg=>{if(curPose!=='side')return;setArm('R',deg);root.updateMatrixWorld(true);const e=wp(B('R_Forearm')).add(root.position);epi.position.copy(e);epi.rotation.y=(45-deg)*D2R}};
  }
  let humTok=0;
  async function loadHuman(){const sx=SEX,tok=++humTok;let d;try{d=await humFetch(sx)}catch(e){console.warn(e);return}
@@ -1117,7 +1124,7 @@ function make3D(){
  function draw(){rd.render(sc,cam)}
  function pose(O,I,b,p,g){O.position.set(...g.T);O.rotation.set(0,g.beta,0);I.position.set(-g.C[0],-g.C[1],-g.C[2]);
   const ch=RG()==='chest';b.g.position.set(ch?-KC[0]:0,ch?-KC[1]:0,ch?-KC[2]:0);
-  if(b.human){b.setArm(p.arm);return}b.hand.rotation.y=-2*p.arm*D2R;b.epi.rotation.y=(45-p.arm)*D2R}
+  if(b.human){const pz=ch?(PROJ[cur].pose||'hips'):'side';b.setPose(pz);b.setArm(p.arm);return}b.hand.rotation.y=-2*p.arm*D2R;b.epi.rotation.y=(45-p.arm)*D2R}
  function anchorOff(g,tab){ // hasta merkezini dünyada sabitle
   const A=(RG()==='chest'?new T3.Vector3(0,-13,1):new T3.Vector3(17,-20,1)).sub(V(g.C)).applyAxisAngle(Y,g.beta).add(V(g.T));
   if(!tab)return new T3.Vector3(-A.x,141+P.cy,-A.z);
