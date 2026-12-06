@@ -182,7 +182,7 @@ p{margin:6px 0}
 </header>
 
 <nav id="drawer" aria-label="Ana menü">
- <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.8.7 taslak</span></div>
+ <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.9 taslak</span></div>
  <button class="di" data-go="home">Ana ekran (bölge seç)</button>
  <button class="di" data-go="quiz">Quiz <small>8 soru</small></button>
  <button class="di" data-go="prog">İlerleme</button>
@@ -289,7 +289,7 @@ let ENH=ld('enh',true),LOOK=ld('look','out'),TMODE=ld('tmode','par'),Q=ld('q',1)
 // Arayüz Türkçe yazılır; İngilizce seçiliyse ekrana gelen her metin bu sözlük ve kurallarla çevrilir.
 // Çekim adımları ve "yakında" çekim adları içerik olarak sonra çevrilecek.
 const EN={
-'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.8.7 taslak':'Radiographic positioning practice · v0.8.7 draft',
+'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.9 taslak':'Radiographic positioning practice · v0.9 draft',
 'Ana ekran (bölge seç)':'Home (choose region)','Quiz':'Quiz','8 soru':'8 questions','İlerleme':'Progress','Premium':'Premium','taslak':'draft',
 'Ayarlar':'Settings','Hakkında ve kaynaklar':'About and sources','Hakkında':'About','Gizlilik ve koşullar':'Privacy and terms','Nasıl kullanılır?':'How to use',
 'Çalışmak istediğin bölgeye dokun.':'Tap the region you want to practise.','Bölge seç':'Choose a region','Hazır':'Ready','Erkek':'Male','Kadın':'Female','Dış':'Outer','Saydam':'See-through','Kemik':'Bone',
@@ -346,7 +346,8 @@ const EN={
 'Tüp açısı uygun (dik)':'Tube angle OK (perpendicular)','Sol taraf çekimleri hazırlanıyor. Şu an yalnızca sağ taraf için gerçek BT verisi var.':'Left-side views are in preparation. Real CT data is currently available for the right side only.','Sağ tarafla çalış':'Practise on the right side','Aynı çekimler, hastanın sağ tarafı':'Same views, patient\'s right side','✓ Doğru pozisyon':'✓ Correct position','Yukarı':'Up','Aşağı':'Down','Kol iç':'Arm int.','Kol dış':'Arm ext.',
 'Hasta seçili: sağa-sola sürükle = döndür.':'Patient selected: drag left-right to rotate.','Tüp seçili: sürükle ya da tuşlarla taşı.':'Tube selected: drag or use the buttons.',
 'Açı sabit':'Fixed angle','Omza kilitli':'Locked to shoulder','Bu cihaz WebGL desteklemiyor.':'This device does not support WebGL.','temsili fantom':'simple phantom',
-'Omuz AP – dış rotasyon':'Shoulder AP – external rotation','Omuz AP – iç rotasyon':'Shoulder AP – internal rotation','Omuz Grashey (AP oblik)':'Shoulder Grashey (AP oblique)','Omuz skapular Y (PA oblik)':'Shoulder scapular Y (PA oblique)',
+'Omuz AP – dış rotasyon':'Shoulder AP – external rotation','Akciğer PA':'Chest PA','Akciğer sol lateral':'Chest left lateral','Akciğer lat.':'Chest lat.','Akciğer AP (yatak başı)':'Chest AP (bedside)','Lateral dekübitus':'Lateral decubitus',
+'dedektör ortasında':'centred on detector','karina hizası':'level of carina','fazla yana':'too far sideways','Omuz AP – iç rotasyon':'Shoulder AP – internal rotation','Omuz Grashey (AP oblik)':'Shoulder Grashey (AP oblique)','Omuz skapular Y (PA oblik)':'Shoulder scapular Y (PA oblique)',
 'AP – dış rotasyon':'AP – external rotation','AP – iç rotasyon':'AP – internal rotation','Grashey (AP oblik)':'Grashey (AP oblique)','skapular Y (PA oblik)':'scapular Y (PA oblique)',
 'AP dış rot.':'AP ext. rot.','AP iç rot.':'AP int. rot.','Skapular Y':'Scapular Y',
 'Kafatası':'Skull','Paranazal sinüsler':'Paranasal sinuses','Yüz kemikleri':'Facial bones','Servikal vertebra':'Cervical spine','Boyun yumuşak doku':'Neck soft tissue','Omuz':'Shoulder',
@@ -364,6 +365,9 @@ const RULES=[
 [/^SID (\d+) cm · Tüp (.*)$/,(m,a,b)=>`SID ${a} cm · Tube ${b}`],[/^gerçek BT · (\S+), (\d+)$/,(m,a,b)=>`real CT · ${w_(a)}, ${b}`],
 [/^dış (\d+)°( \(anatomik\))?$/,(m,a,b)=>`external ${a}°${b?' (anatomical)':''}`],[/^iç (\d+)°$/,(m,a)=>`internal ${a}°`],[/^nötr \((.*)\)$/,(m,a)=>`neutral (${a})`],
 [/^(\d+)° etkilenen taraf dedektöre \((\w+)\)$/,(m,a,b)=>`${a}° affected side to detector (${b})`],[/^(\d+)° ters yöne \((\w+)\)$/,(m,a,b)=>`${a}° opposite way (${b})`],
+[/^(\d+)° (sağ|sol) taraf dedektöre \((\w+)\)$/,(m,a,b,c)=>`${a}° ${b==='sağ'?'right':'left'} side to detector (${c})`],[/^(sağ|sol) lateral \((\d+)°\)$/,(m,a,b)=>`${a==='sağ'?'right':'left'} lateral (${b}°)`],
+[/^([\d.]+) cm yana$/,(m,a)=>`${a} cm sideways`],[/^karinanın ([\d.]+) cm (üstü|altı)$/,(m,a,b)=>`${a} cm ${b==='üstü'?'above':'below'} carina`],
+[/^SID (\d+) cm: akciğer için 180 cm civarı olmalı$/,(m,a)=>`SID ${a} cm: should be about 180 cm for the chest`],
 [/^([\d.]+)° (kranial|kaudal)$/,(m,a,b)=>`${a}° ${w_(b)}`],[/^([\d.]+) cm (süperior|inferior|medial|lateral)$/,(m,a,b)=>`${a} cm ${w_(b)}`],
 [/^Hasta yönü doğru \((\w+)\)$/,(m,a)=>`Patient orientation correct (${a})`],
 [/^Hasta yönü yanlış: (sırtı|yüzü) dedektöre olmalı \((\w+)\)$/,(m,a,b)=>`Wrong orientation: patient's ${w_(a)} should face the detector (${b})`],
@@ -372,7 +376,7 @@ const RULES=[
 [/^Kol rotasyonu uygun \((\S+)\)$/,(m,a)=>`Arm rotation OK (${w_(a)})`],[/^Kol rotasyonu ([-+]?\d+)°: kol (\S+) rotasyonda olmalı$/,(m,a,b)=>`Arm rotation ${a}°: arm should be in ${w_(b)} rotation`],
 [/^Tüp açısı ([-+]?\d+)° \((kranial|kaudal)\): ışın dik olmalı$/,(m,a,b)=>`Tube angle ${a}° (${w_(b)}): beam should be perpendicular`],
 [/^Merkezleme uygun \(([\d.]+) cm sapma\)$/,(m,a)=>`Centring OK (${a} cm off)`],
-[/^Merkez ışın ([\d.]+ cm fazla .*)$/,(m,a)=>'Central ray '+a.replace(/([\d.]+) cm fazla (\S+)/g,(x,n,d)=>`${n} cm too ${w_(d)}`)],
+[/^Merkez ışın ([\d.]+ cm fazla .*)$/,(m,a)=>'Central ray '+a.replace(/([\d.]+) cm fazla yana/g,'$1 cm too far sideways').replace(/([\d.]+) cm fazla (\S+)/g,(x,n,d)=>`${n} cm too ${w_(d)}`)],
 [/^SID (\d+) cm uygun$/,(m,a)=>`SID ${a} cm OK`],[/^SID (\d+) cm: omuz için 100 cm civarı olmalı$/,(m,a)=>`SID ${a} cm: should be about 100 cm for the shoulder`],
 [/^En iyi: (\d+)% · (\d+)\. deneme$/,(m,a,b)=>`Best: ${a}% · attempt ${b}`],[/^Bitti: (\d+)\/(\d+) doğru \(en iyi (\d+)\/(\d+)\)$/,(m,a,b,c,d)=>`Done: ${a}/${b} correct (best ${c}/${d})`],
 [/^Hedef: (.*)\. Görüntü doğru mu, değilse hata ne\?$/,(m,a)=>`Target: ${w_(a)}. Is the image correct? If not, what is wrong?`],
@@ -400,6 +404,14 @@ const PROJ={
   t:{face:'AP',rot:0,arm:-45,tube:0,cx:3.9,cy:-0.9,sid:100},tol:{rot:8,arm:20,tube:5,c:2.5},
   steps:['Hasta sırtı dedektöre, AP dış rotasyondaki gibi.','Dirsek hafif bükülü, elin sırtı uyluğa (pronasyon). Epikondiller dedektöre dik = iç rotasyon.','Merkez ışın dik, korakoidin yaklaşık 2,5 cm altına.','SID 100 cm, nefes tutturulur.'],
   see:'Küçük tüberkül medialde profilde görülür; büyük tüberkül humerus başının üstüne biner.'},
+ chestPA:{reg:'chest',name:'Akciğer PA',short:'Akciğer PA',det:'port',mk:'R',
+  t:{face:'PA',rot:0,arm:0,tube:0,cx:0,cy:-4,sid:180},tol:{rot:4,arm:999,tube:5,c:3},
+  steps:['Hasta ayakta, yüzü dedektöre (PA). Çene kaldırılır, dedektörün üst kenarına yaslanır.','Ellerin sırtı kalçaya konur, omuzlar ve dirsekler öne yuvarlanır: skapulalar akciğer alanından dışarı çıkar.','Orta sagittal düzlem dedektörün ortasında; gövde döndürülmez, omuzlar aynı seviyede.','Merkez ışın dik, orta hatta T7 hizasına (skapula alt açıları seviyesi).','SID 180 cm (kalp büyüklüğü daha doğru görünür). Derin inspiryumda, ikinci nefeste tutturulur.'],
+  see:'Klavikulaların medial uçları spinöz çıkıntılara eşit uzaklıkta (rotasyon yok). Diyafram üstünde en az 10 posterior kaburga sayılır. Skapulalar akciğer alanının dışında, kostofrenik açılar görüntüde.'},
+ chestLat:{reg:'chest',name:'Akciğer sol lateral',short:'Akciğer lat.',det:'port',mk:'L',
+  t:{face:'PA',rot:-90,arm:0,tube:0,cx:0,cy:-4,sid:180},tol:{rot:5,arm:999,tube:5,c:3},
+  steps:['Hasta ayakta, sol yanı dedektöre (sol lateral: kalp dedektöre yakın, büyütme az).','Kollar başın üstüne kaldırılır; dirsekler bükülü, eller karşı dirseği tutar.','Orta koronal düzlem dedektörün ortasında; gerçek lateral, öne-arkaya dönme yok.','Merkez ışın dik, orta koronal düzlemde T7 hizasına.','SID 180 cm, derin inspiryumda nefes tutturulur. L markerini koy.'],
+  see:'Arka kaburgalar neredeyse üst üste biner (rotasyon yok). Sternum profilde, retrosternal ve retrokardiyak alan açık, iki kostofrenik açı da görüntüde.'},
  grashey:{name:'Omuz Grashey (AP oblik)',short:'Grashey',det:'land',
   t:{face:'AP',rot:40,arm:0,tube:0,cx:1,cy:0,sid:100},tol:{rot:6,arm:25,tube:5,c:2.5},
   steps:['Hasta sırtı dedektöre.','Gövdeyi etkilenen tarafa doğru 35–45° posterior oblik çevir (sağ omuz için RPO). Skapula dedektöre paralel olur.','Kol hafif abdüksiyonda, nötral rotasyon.','Merkez ışın dik; omzun süperolateral kenarının yaklaşık 5 cm inferior ve medialine (eklem aralığı).','SID 100 cm, nefes tutturulur.'],
@@ -414,7 +426,7 @@ const REG={
  head:{n:'Kafa',en:'Head',subs:[{n:'Kafatası',p:['Kafatası PA (Caldwell)','Kafatası lateral','Towne (AP aksiyel)']},{n:'Paranazal sinüsler',p:['Waters (oksipitomental)','Caldwell','Sinüs lateral']},{n:'Yüz kemikleri',p:['Waters','Nazal kemik lateral']}]},
  neck:{n:'Boyun',en:'Neck',subs:[{n:'Servikal vertebra',p:['Servikal AP','Servikal lateral','Servikal oblik','Ağız açık odontoid (AP)']},{n:'Boyun yumuşak doku',p:['Boyun lateral (yumuşak doku)']}]},
  shoulder:{n:'Omuz',en:'Shoulder',subs:[{n:'Omuz',live:['apExt','apInt','grashey','yview'],pre:['Omuz aksiller (inferosuperior)']},{n:'Klavikula',p:['Klavikula AP','Klavikula AP aksiyel']},{n:'Akromiyoklaviküler eklem',p:['AC eklem bilateral AP']},{n:'Skapula',p:['Skapula AP','Skapula lateral']}]},
- chest:{n:'Toraks',en:'Chest',subs:[{n:'Akciğer',p:['Akciğer PA','Akciğer AP','Akciğer lateral','Lateral dekübitus']},{n:'Kaburgalar',p:['Kaburga AP/PA','Kaburga oblik']},{n:'Sternum',p:['Sternum RAO oblik','Sternum lateral']},{n:'Torakal vertebra',p:['Torakal AP','Torakal lateral']},{n:'Skolyoz',p:['Skolyoz PA (tüm vertebra)','Skolyoz lateral','Bending (eğilme) grafileri']}]},
+ chest:{n:'Toraks',en:'Chest',subs:[{n:'Akciğer',live:['chestPA','chestLat'],p:['Akciğer AP (yatak başı)','Lateral dekübitus']},{n:'Kaburgalar',p:['Kaburga AP/PA','Kaburga oblik']},{n:'Sternum',p:['Sternum RAO oblik','Sternum lateral']},{n:'Torakal vertebra',p:['Torakal AP','Torakal lateral']},{n:'Skolyoz',p:['Skolyoz PA (tüm vertebra)','Skolyoz lateral','Bending (eğilme) grafileri']}]},
  arm:{n:'Kol',en:'Arm',subs:[{n:'Humerus',p:['Humerus AP','Humerus lateral']}]},
  elbow:{n:'Dirsek ve ön kol',en:'Elbow & forearm',subs:[{n:'Dirsek',p:['Dirsek AP','Dirsek lateral','Dirsek oblik']},{n:'Ön kol',p:['Ön kol AP','Ön kol lateral']}]},
  hand:{n:'El ve el bileği',en:'Hand & wrist',subs:[{n:'El',p:['El PA','El oblik','El lateral']},{n:'El bileği',p:['El bileği PA','El bileği lateral','Skafoid (ulnar deviasyon)']},{n:'Parmaklar',p:['Parmak PA','Parmak lateral','Başparmak AP']}]},
@@ -539,7 +551,7 @@ function openRegion(k,side){if(side!==undefined)shSide=side;shReg=k;const r=REG[
  $$('#shL [data-i]').forEach(b=>b.onclick=()=>openSub(k,+b.dataset.i,true));sheet(true);
 }
 function openSub(k,i,back){const s=REG[k].subs[i];
- $('#shT').textContent=s.n+(s.live?' (sağ)':'');$('#shBack').hidden=!back;
+ $('#shT').textContent=s.n+(s.live&&k==='shoulder'?' (sağ)':'');$('#shBack').hidden=!back;
  let h='';
  if(s.live)h=s.live.map(id=>{const b=prog[id],p=PROJ[id];return `<button class="pj" data-p="${id}"><span class="n">${p.name.replace(/^Omuz /,'')}<small>${b?'En iyi pratik puanı: '+b.best+'%':'Henüz denenmedi'}</small></span><span class="tag free">ücretsiz</span></button>`}).join('');
  if(s.pre)h+=s.pre.map(n=>isPrem()?`<button class="pj" data-soon="1"><span class="n">${n}<small>Hazırlanıyor</small></span><span class="tag pre">premium</span></button>`:`<button class="pj" data-lock="1">${lockSvg}<span class="n">${n}<small>Premium ile açılacak</small></span><span class="tag pre">premium</span></button>`).join('');
@@ -554,19 +566,28 @@ $('#shBack').onclick=()=>openRegion(shReg);
 function setSex(v){SEX=v;sv('sex',v);drawFig();tgtKey='';if(S3)S3.rebuild();if(view==='exam'){loadCT();Object.assign(P,ANAT,{det:PROJ[cur].det});sync(false)}}
 $$('#segSex button,#segSex2 button').forEach(b=>b.onclick=()=>setSex(b.dataset.v));
 
+/* ---------- BÖLGE ---------- */
+// Omuz: orijin sağ humerus başı. Toraks: orijin karina (göğüs BT'si bu çerçevede dışa aktarıldı).
+const RG=()=>(PROJ[cur]&&PROJ[cur].reg)||'shoulder';
+const CHS={m:{id:'s1379',label:'Erkek, 66',chest:1,body:[-19.5,21,-12.75,17]},f:{id:'s1384',label:'Kadın, 63',chest:1,body:[-19.25,18.75,-11,11.25]}};
+const SUB=sx=>RG()==='chest'?CHS[sx]:SUBJ[sx];
+const KC=[17.2,-7,0]; // 3D modelde karinanın omuz çerçevesindeki yaklaşık yeri (cm)
 /* ---------- GEOMETRİ ---------- */
 // Hasta koordinatı (cm): orijin sağ humerus başı merkezi; +x hastanın solu (medial), +y süperior, +z anterior.
 const G0=[2.209,0,-1.719],UU=[-0.789,0,0.614],NN=[0.614,0,0.789];
 const L2W=(s,t,w)=>[G0[0]+s*UU[0]+w*NN[0],G0[1]+t,G0[2]+s*UU[2]+w*NN[2]];
 const OUT=(()=>{const a=[];for(let i=0;i<48;i++){const th=i/48*2*Math.PI;a.push([17+15.5*Math.cos(th),1+10.5*Math.sin(th)],[-0.5+5.2*Math.cos(th),-0.5+5.6*Math.sin(th)],[-2+4.6*Math.cos(th),0.5+4.6*Math.sin(th)])}return a})();
+function outline(){if(RG()!=='chest')return OUT;const b=CHS[SEX].body,cx=(b[0]+b[1])/2,cz=(b[2]+b[3])/2,rx=(b[1]-b[0])/2,rz=(b[3]-b[2])/2;
+ const a=[];for(let i=0;i<64;i++){const th=i/64*2*Math.PI;a.push([cx+rx*Math.cos(th),cz+rz*Math.sin(th)])}return a}
 function geom(p){
  const beta=(p.face==='AP'?-p.rot:180+p.rot)*D2R, cb=Math.cos(beta), sb=Math.sin(beta);
- const C=[p.cx,p.cy,0];
- let mn=1e9; for(const [x,z] of OUT){const v=-sb*(x-C[0])+cb*(z-C[2]); if(v<mn)mn=v}
+ const ch=RG()==='chest';
+ const C=ch?[p.cx*cb,p.cy,p.cx*sb]:[p.cx,p.cy,0];
+ let mn=1e9; for(const [x,z] of outline()){const v=-sb*(x-C[0])+cb*(z-C[2]); if(v<mn)mn=v}
  const depth=1-mn, a=p.tube*D2R;
  const T=[0,0,depth], Dc=[0,depth*Math.tan(a),0], dcr=[0,Math.sin(a),-Math.cos(a)];
  const S=[Dc[0]-dcr[0]*p.sid,Dc[1]-dcr[1]*p.sid,Dc[2]-dcr[2]*p.sid];
- const [W,H]=p.det==='land'?[30,24]:[24,30];
+ const [W,H]=ch?(p.det==='land'?[43,35]:[35,43]):(p.det==='land'?[30,24]:[24,30]);
  return {beta,cb,sb,C,T,Dc,S,W,H,mirror:p.face==='PA',depth};
 }
 function toPat(g,v,pt){let x=v[0],y=v[1],z=v[2];if(pt){x-=g.T[0];y-=g.T[1];z-=g.T[2]}
@@ -717,26 +738,31 @@ void main(){float v=T(vec2(0.));float sm=0.,bg=0.;
   gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ftex,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
  const U={};['uVol','uRes','uS','uP0','uDu','uDv','uBmin','uBsz','uSteps','uMir','uRot','uAx0','uAxD'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
  const cache={};let curId=null;
- async function load(sx){const s=SUBJ[sx];if(cache[s.id])return cache[s.id];
-  const meta=await (await fetch(`ct/vol_${s.id}.json`)).json();
-  const res=await fetch(`ct/vol_${s.id}.png`);
+ async function load(sx){const s=SUB(sx),key=(s.chest?'c':'v')+s.id;if(cache[key])return cache[key];const fn=(s.chest?'chest_':'vol_')+s.id;
+  const meta=await (await fetch(`ct/${fn}.json`)).json();
+  const res=await fetch(`ct/${fn}.png`);
   const total=+res.headers.get('Content-Length')||0;let got=0;
   const rd=res.body.getReader();const parts=[];
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;CT.onprog&&CT.onprog(got,total)}
   const bmp=await createImageBitmap(new Blob(parts,{type:'image/png'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
   const cv2=document.createElement('canvas');cv2.width=bmp.width;cv2.height=bmp.height;const x2=cv2.getContext('2d',{willReadFrequently:true});x2.drawImage(bmp,0,0);
   const px=x2.getImageData(0,0,bmp.width,bmp.height).data;
-  const [nx,ny,nz]=meta.dims,cols=meta.atlas.cols,raw=new Uint8Array(nx*ny*nz);
-  for(let z=0;z<nz;z++){const r=Math.floor(z/cols),c=z%cols;for(let y=0;y<ny;y++){let si=((r*ny+y)*bmp.width+c*nx)*4,di=(z*ny+y)*nx;for(let x=0;x<nx;x++,si+=4)raw[di+x]=px[si]}}
+  const cols=meta.atlas.cols;let nx,ny,nz,raw;
+  if(s.chest){ // atlas: eksenel kesitler (k=y), kesit içinde satır j=z, sütun i=x  ->  doku [z][y][x]
+   const [ni,nj,nk]=meta.dims;nx=ni;ny=nk;nz=nj;raw=new Uint8Array(nx*ny*nz);
+   for(let k=0;k<nk;k++){const r=Math.floor(k/cols),c=k%cols;for(let j=0;j<nj;j++){let si=((r*nj+j)*bmp.width+c*ni)*4,di=(j*nk+k)*ni;for(let i=0;i<ni;i++,si+=4)raw[di+i]=px[si]}}
+  }else{[nx,ny,nz]=meta.dims;raw=new Uint8Array(nx*ny*nz);
+   for(let z=0;z<nz;z++){const r=Math.floor(z/cols),c=z%cols;for(let y=0;y<ny;y++){let si=((r*ny+y)*bmp.width+c*nx)*4,di=(z*ny+y)*nx;for(let x=0;x<nx;x++,si+=4)raw[di+x]=px[si]}}}
   const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_3D,tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
   gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,nx,ny,nz,0,gl.RED,gl.UNSIGNED_BYTE,raw);
   ['TEXTURE_MIN_FILTER','TEXTURE_MAG_FILTER'].forEach(k=>gl.texParameteri(gl.TEXTURE_3D,gl[k],gl.LINEAR));
   ['TEXTURE_WRAP_S','TEXTURE_WRAP_T','TEXTURE_WRAP_R'].forEach(k=>gl.texParameteri(gl.TEXTURE_3D,gl[k],gl.CLAMP_TO_EDGE));
   const sp=meta.spacing_cm,o=meta.origin_cm;
-  cache[s.id]={tex,bmin:[o[0]-sp/2,o[1]-sp/2,o[2]-sp/2],bsz:[nx*sp,ny*sp,nz*sp],ax0:s.ax0||[-.3,-1,0],axd:s.axd||[-.05,-1,.02]};
-  return cache[s.id]}
- return {load,ready(sx){return !!cache[SUBJ[sx].id]},
-  render(p,q,fast){const d=cache[SUBJ[SEX].id];const g=geom(p),k=QUAL[q],mx=Math.max(g.W,g.H);
+  cache[key]={tex,bmin:[o[0]-sp/2,o[1]-sp/2,o[2]-sp/2],bsz:[nx*sp,ny*sp,nz*sp],ax0:s.ax0||[-.3,-1,0],axd:s.axd||[-.05,-1,.02],chest:!!s.chest};
+  return cache[key]}
+ const kOf=sx=>{const s=SUB(sx);return (s.chest?'c':'v')+s.id};
+ return {load,ready(sx){return !!cache[kOf(sx)]},
+  render(p,q,fast){const d=cache[kOf(SEX)];const g=geom(p),k=QUAL[q],mx=Math.max(g.W,g.H);
    const n2=[230,420,640][q];const w=Math.round(n2*g.W/mx),h=Math.round(n2*g.H/mx);if(c.width!==w||c.height!==h){c.width=w;c.height=h}gl.viewport(0,0,w,h);
    fb(w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.useProgram(pr);
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_3D,d.tex);gl.uniform1i(U.uVol,0);
@@ -745,7 +771,7 @@ void main(){float v=T(vec2(0.));float sm=0.,bg=0.;
    gl.uniform3fv(U.uDu,toPat(g,[g.W,0,0],0));gl.uniform3fv(U.uDv,toPat(g,[0,g.H,0],0));
    gl.uniform3fv(U.uBmin,d.bmin);gl.uniform3fv(U.uBsz,d.bsz);
    const n=Math.hypot(...d.axd);gl.uniform3fv(U.uAx0,d.ax0);gl.uniform3fv(U.uAxD,d.axd.map(v=>v/n));
-   gl.uniform1f(U.uRot,p.arm*D2R);
+   gl.uniform1f(U.uRot,d.chest?0:p.arm*D2R);
    gl.uniform1f(U.uSteps,Math.round([140,260,400][q]*(fast?.55:1)));gl.uniform1f(U.uMir,g.mirror?1:0);
    gl.drawArrays(gl.TRIANGLES,0,3);
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(pr2);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ftex);gl.uniform1i(U2.img,1);gl.uniform2f(U2.res,w,h);gl.uniform1f(U2.amt,ENH?1:0);
@@ -777,20 +803,20 @@ function paintImg(cv,p,q,fast,opt={}){
  x.imageSmoothingEnabled=true;x.drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height);
  if(opt.ghost){x.globalAlpha=.38;x.globalCompositeOperation='screen';x.drawImage(opt.ghost,sx,sy,sw,sh,0,0,cv.width,cv.height);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
  const f=Math.max(11,Math.min(13,w/28))*dpr;x.font=`500 ${f}px "IBM Plex Mono",monospace`;
- const mk=LANG==='en'?'R':'R';
+ const mk=(PROJ[cur]&&PROJ[cur].mk)||'R';
  x.fillStyle='#fff';x.fillRect(8*dpr,8*dpr,f*1.6,f*1.6);x.fillStyle='#000';x.textAlign='center';x.textBaseline='middle';x.fillText(mk,8*dpr+f*.8,8*dpr+f*.85);
  x.fillStyle='rgba(220,230,240,.85)';x.textBaseline='alphabetic';x.textAlign='right';
- x.fillText(T(opt.label||''),cv.width-8*dpr,8*dpr+f);x.fillText(T(useCT?'gerçek BT · '+SUBJ[SEX].label:'temsili fantom'),cv.width-8*dpr,8*dpr+f*2.3);
+ x.fillText(T(opt.label||''),cv.width-8*dpr,8*dpr+f);x.fillText(T(useCT?'gerçek BT · '+SUB(SEX).label:'temsili fantom'),cv.width-8*dpr,8*dpr+f*2.3);
  x.textAlign='left';x.fillText(T(`SID ${p.sid} cm · Tüp ${p.tube>0?'+':''}${p.tube}°${z.z>1?' · '+z.z.toFixed(1)+'x':''}`),8*dpr,cv.height-8*dpr);
 }
 
 /* ---------- EXAM UI ---------- */
 const SL=[
- {k:'rot',l:'Hasta rotasyonu',min:-30,max:75,st:1,f:v=>v===0?'0° (düz)':v>0?`${v}° etkilenen taraf dedektöre (${P.face==='AP'?'RPO':'RAO'})`:`${-v}° ters yöne (${P.face==='AP'?'LPO':'LAO'})`},
+ {k:'rot',l:'Hasta rotasyonu',min:-30,max:75,st:1,f:v=>RG()==='chest'?(v===0?'0° (düz)':Math.abs(v)>=85?`${v<0?'sol':'sağ'} lateral (${Math.abs(v)}°)`:v>0?`${v}° sağ taraf dedektöre (${P.face==='AP'?'RPO':'RAO'})`:`${-v}° sol taraf dedektöre (${P.face==='AP'?'LPO':'LAO'})`):v===0?'0° (düz)':v>0?`${v}° etkilenen taraf dedektöre (${P.face==='AP'?'RPO':'RAO'})`:`${-v}° ters yöne (${P.face==='AP'?'LPO':'LAO'})`},
  {k:'arm',l:'Kol rotasyonu',min:-60,max:60,st:1,f:v=>Math.abs(v)<=10?`nötr (${v}°)`:v>0?`dış ${v}°${v>=40?' (anatomik)':''}`:`iç ${-v}°`},
  {k:'tube',l:'Tüp açısı',min:-30,max:30,st:1,f:v=>v===0?'dik (0°)':v>0?`${v}° kranial`:`${-v}° kaudal`},
- {k:'cx',l:'Merkez ışın: yatay',min:-10,max:10,st:.5,f:v=>v===0?'humerus başında':v>0?`${v} cm medial`:`${-v} cm lateral`},
- {k:'cy',l:'Merkez ışın: dikey',min:-10,max:10,st:.5,f:v=>v===0?'humerus başı hizası':v>0?`${v} cm süperior`:`${-v} cm inferior`},
+ {k:'cx',l:'Merkez ışın: yatay',min:-10,max:10,st:.5,f:v=>RG()==='chest'?(v===0?'dedektör ortasında':`${Math.abs(v)} cm yana`):v===0?'humerus başında':v>0?`${v} cm medial`:`${-v} cm lateral`},
+ {k:'cy',l:'Merkez ışın: dikey',min:-10,max:10,st:.5,f:v=>RG()==='chest'?(v===0?'karina hizası':`karinanın ${Math.abs(v)} cm ${v>0?'üstü':'altı'}`):v===0?'humerus başı hizası':v>0?`${v} cm süperior`:`${-v} cm inferior`},
  {k:'sid',l:'SID (odak–dedektör mesafesi)',min:90,max:200,st:5,f:v=>`${v} cm`},
 ];
 $('#sliders').innerHTML=SL.map(s=>`<div class="sl"><label for="s_${s.k}">${s.l}</label><output id="o_${s.k}" class="mono"></output><input type="range" id="s_${s.k}" min="${s.min}" max="${s.max}" step="${s.st}"></div>`).join('');
@@ -800,6 +826,7 @@ $$('#segFace button').forEach(b=>b.onclick=()=>{P.face=b.dataset.v;sync(false)})
 $$('#segDet button').forEach(b=>b.onclick=()=>{P.det=b.dataset.v;tgtKey='';sync(false)});
 $$('#segMode button').forEach(b=>b.onclick=()=>setMode(b.dataset.v,true));
 function syncUI(){
+ const ch=RG()==='chest';$('#s_rot').min=ch?-100:-30;$('#s_rot').max=ch?100:75;$('#s_cy').min=ch?-16:-10;$('#s_cy').max=ch?8:10;$('#s_arm').closest('.sl').hidden=ch;
  SL.forEach(s=>{$('#s_'+s.k).value=P[s.k];$('#o_'+s.k).textContent=s.f(P[s.k])});
  $$('#segSetup button').forEach(b=>b.classList.toggle('on',b.dataset.v===setup));
  $$('#segFace button').forEach(b=>b.classList.toggle('on',b.dataset.v===P.face));
@@ -811,7 +838,7 @@ let raf=0,fastNext=false;
 function sync(fast){syncUI();fastNext=fast;if(!raf)raf=requestAnimationFrame(()=>{raf=0;redraw(fastNext)})}
 let tgtKey='',tgtC=document.createElement('canvas');
 function target(){return {...tgt(cur),det:P.det}}
-function tgt(id){const t={...PROJ[id].t};if(CT&&CT.ready(SEX)){const S=SUBJ[SEX];
+function tgt(id){const t={...PROJ[id].t};if(PROJ[id].reg!=='chest'&&CT&&CT.ready(SEX)){const S=SUBJ[SEX];
  if(id==='grashey')t.rot=Math.round(S.scap);if(id==='yview')t.rot=Math.round(90-S.scap);
  if(id==='apExt'||id==='apInt'){t.cx=+S.cor[0].toFixed(1);t.cy=+(S.cor[1]-2.5).toFixed(1)}}return t}
 function redraw(fast){
@@ -853,11 +880,12 @@ function check(){
  const add=(ok,txt)=>it.push({ok,txt});
  add(P.face===t.face,P.face===t.face?`Hasta yönü doğru (${t.face})`:`Hasta yönü yanlış: ${t.face==='AP'?'sırtı':'yüzü'} dedektöre olmalı (${t.face})`);
  const dr=P.rot-t.rot;add(Math.abs(dr)<=tl.rot,Math.abs(dr)<=tl.rot?`Rotasyon ${P.rot}° (hedef ${t.rot}°, uygun)`:`Rotasyon ${sg(dr)}°: ${dr>0?'fazla':'az'} döndürülmüş (hedef ${t.rot}° ±${tl.rot})`);
- const da=P.arm-t.arm;const an=t.arm>10?'dış':t.arm<-10?'iç':'nötr';add(Math.abs(da)<=tl.arm,Math.abs(da)<=tl.arm?`Kol rotasyonu uygun (${an})`:`Kol rotasyonu ${sg(da)}°: kol ${an} rotasyonda olmalı`);
+ const ch=pj.reg==='chest';
+ const da=P.arm-t.arm;const an=t.arm>10?'dış':t.arm<-10?'iç':'nötr';if(!ch)add(Math.abs(da)<=tl.arm,Math.abs(da)<=tl.arm?`Kol rotasyonu uygun (${an})`:`Kol rotasyonu ${sg(da)}°: kol ${an} rotasyonda olmalı`);
  const dt=P.tube-t.tube;add(Math.abs(dt)<=tl.tube,Math.abs(dt)<=tl.tube?'Tüp açısı uygun (dik)':`Tüp açısı ${sg(dt)}° (${dt>0?'kranial':'kaudal'}): ışın dik olmalı`);
  const dx=P.cx-t.cx,dy=P.cy-t.cy,dd=Math.hypot(dx,dy);
- add(dd<=tl.c,dd<=tl.c?`Merkezleme uygun (${dd.toFixed(1)} cm sapma)`:`Merkez ışın ${[Math.abs(dx)>=.5?Math.abs(dx).toFixed(1)+' cm '+(dx>0?'fazla medial':'fazla lateral'):'',Math.abs(dy)>=.5?Math.abs(dy).toFixed(1)+' cm '+(dy>0?'fazla süperior':'fazla inferior'):''].filter(Boolean).join(', ')}`);
- const so=P.sid>=95&&P.sid<=115;add(so,so?`SID ${P.sid} cm uygun`:`SID ${P.sid} cm: omuz için 100 cm civarı olmalı`);
+ add(dd<=tl.c,dd<=tl.c?`Merkezleme uygun (${dd.toFixed(1)} cm sapma)`:`Merkez ışın ${[Math.abs(dx)>=.5?Math.abs(dx).toFixed(1)+' cm '+(ch?'fazla yana':dx>0?'fazla medial':'fazla lateral'):'',Math.abs(dy)>=.5?Math.abs(dy).toFixed(1)+' cm '+(dy>0?'fazla süperior':'fazla inferior'):''].filter(Boolean).join(', ')}`);
+ const so=ch?P.sid>=170&&P.sid<=190:P.sid>=95&&P.sid<=115;add(so,so?`SID ${P.sid} cm uygun`:ch?`SID ${P.sid} cm: akciğer için 180 cm civarı olmalı`:`SID ${P.sid} cm: omuz için 100 cm civarı olmalı`);
  const sc=Math.round(it.filter(i=>i.ok).length/it.length*100);
  const r=prog[cur]||{best:0,n:0};r.n++;r.best=Math.max(r.best,sc);r.last=sc;prog[cur]=r;sv('prog',prog);
  $('#fbBox').innerHTML=`<div class="row" style="align-items:center;gap:14px;margin-top:10px"><span class="score" style="color:${sc===100?'var(--ok)':sc>=67?'var(--warn)':'var(--bad)'}">${sc}%</span><span class="mut">En iyi: ${r.best}% · ${r.n}. deneme<br>${sc===100?'Mükemmel. Görüntüyü hedefle karşılaştır.':'"Hedef (hayalet)" ile doğru pozu görebilirsin.'}</span></div><ul class="fb">${it.map(i=>`<li class="${i.ok?'ok':'bad'}">${i.txt}</li>`).join('')}</ul>`;
@@ -1088,9 +1116,10 @@ function make3D(){
  cv.addEventListener('wheel',e=>{e.preventDefault();orb.r=Math.max(60,Math.min(900,orb.r*(1+Math.sign(e.deltaY)*.1)));place();draw()},{passive:false});
  function draw(){rd.render(sc,cam)}
  function pose(O,I,b,p,g){O.position.set(...g.T);O.rotation.set(0,g.beta,0);I.position.set(-g.C[0],-g.C[1],-g.C[2]);
+  const ch=RG()==='chest';b.g.position.set(ch?-KC[0]:0,ch?-KC[1]:0,ch?-KC[2]:0);
   if(b.human){b.setArm(p.arm);return}b.hand.rotation.y=-2*p.arm*D2R;b.epi.rotation.y=(45-p.arm)*D2R}
  function anchorOff(g,tab){ // hasta merkezini dünyada sabitle
-  const A=new T3.Vector3(17,-20,1).sub(V(g.C)).applyAxisAngle(Y,g.beta).add(V(g.T));
+  const A=(RG()==='chest'?new T3.Vector3(0,-13,1):new T3.Vector3(17,-20,1)).sub(V(g.C)).applyAxisAngle(Y,g.beta).add(V(g.T));
   if(!tab)return new T3.Vector3(-A.x,141+P.cy,-A.z);
   return new T3.Vector3(-A.x,80,A.y-20);
  }
@@ -1103,9 +1132,9 @@ function make3D(){
    // hayalet: hedef pozun hastaya göre yeri (aynı merkez sabitleme)
    const a1=anchorOff(g,tab),a2=anchorOff(gt2,tab);gO.position.add(a2.sub(a1).applyQuaternion(imgG.quaternion.clone().invert()))}
   const tr=LOOK==='out'?1:LOOK==='mix'?.38:.07;mats.skin.opacity=tr;mats.skin.depthWrite=LOOK==='out';humMats.forEach(m=>{m.opacity=LOOK==='mix'?.25:tr});mats.hair.opacity=tr;mats.cloth.opacity=tr;
-  const ctOn=!!(ctG&&ctG.userData.sex===SEX);bG.visible=LOOK!=='out'&&!ctOn;
+  const ctOn=!!(ctG&&ctG.userData.key===RG()+SEX);bG.visible=LOOK!=='out'&&!ctOn&&RG()!=='chest';
   if(ctG){ctG.visible=ctOn&&LOOK!=='out';ctSkin.opacity=LOOK==='mix'?.32:.06}
-  bd.g.visible=bd.human?true:!(ctOn&&LOOK!=='out');ctSkin.visible=!bd.human;if(bd.human)bd.epi.visible=LOOK!=='out';
+  bd.g.visible=bd.human?true:!(ctOn&&LOOK!=='out');ctSkin.visible=!bd.human;if(bd.human)bd.epi.visible=LOOK!=='out'&&RG()!=='chest';
   if(ctHum){const ax=V(SUBJ[SEX].axd).normalize();ctHum.quaternion.setFromAxisAngle(ax,P.arm*D2R)}
   const tb=tub(P.arm);gt.position.set(tb[0]*1.9,.6,tb[1]*1.9);
   det.position.set(g.Dc[0],g.Dc[1],0);dh.scale.set(g.W+10,g.H+10,5);dh.position.z=-2.6;da.scale.set(g.W,g.H,1);xh.scale.set(g.W,g.H,1);
@@ -1128,12 +1157,12 @@ function make3D(){
  function camSet(i){ci=i;[orb.th,orb.ph,orb.r]=CAMS[i];if(setup==='table'&&i===0){orb.th=1.1;orb.ph=.5}pan.set(0,0,0);place();draw()}
  let ctG=null,ctHum=null;const ctSkin=new T3.MeshStandardMaterial({color:0xd2a184,roughness:.6,transparent:true,opacity:.32,depthWrite:false,side:T3.DoubleSide});const ctBone=M(0xf2ead6,{roughness:.5});
  const meshCache={};
- async function loadMesh(sx){const S=SUBJ[sx];if(ctG&&ctG.userData.sex===sx)return;
-  let data=meshCache[S.id];if(!data){try{data=meshCache[S.id]=await (await fetch(`ct/mesh_${S.id}.json`)).json()}catch(e){console.warn(e);return}}
-  if(SEX!==sx)return;if(ctG)pI.remove(ctG);ctG=new T3.Group();ctG.userData.sex=sx;
+ async function loadMesh(sx){const S=SUB(sx),key=RG()+sx,fn=(S.chest?'mesh_chest_':'mesh_')+S.id;if(ctG&&ctG.userData.key===key)return;
+  let data=meshCache[fn];if(!data){try{data=meshCache[fn]=await (await fetch(`ct/${fn}.json`)).json()}catch(e){console.warn(e);return}}
+  if(SEX!==sx||RG()+sx!==key)return;if(ctG)pI.remove(ctG);ctG=new T3.Group();ctG.userData.key=key;ctHum=null;
   const mk=(o,mat)=>{const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(o.v,3));g.setIndex(o.f);g.computeVertexNormals();return new T3.Mesh(g,mat)};
   for(const k in data){if(k==='skin'||k==='humerus_right')continue;ctG.add(mk(data[k],ctBone))}
-  const a0=V(S.ax0);ctHum=new T3.Group();ctHum.position.copy(a0);const hm=mk(data.humerus_right,ctBone);hm.position.copy(a0).negate();ctHum.add(hm);ctG.add(ctHum);
+  if(data.humerus_right){const a0=V(S.ax0);ctHum=new T3.Group();ctHum.position.copy(a0);const hm=mk(data.humerus_right,ctBone);hm.position.copy(a0).negate();ctHum.add(hm);ctG.add(ctHum)}
   const sk=mk(data.skin,ctSkin);sk.renderOrder=2;ctG.add(sk);tag(ctG,'pat');pI.add(ctG);update()}
  rebuild();
  return {update,resize,rebuild,select,loadMesh,camNext(){camSet((ci+1)%CAMS.length)},camReset(){camSet(0)},zoom(k){orb.r=Math.max(60,Math.min(900,orb.r*k));place();draw()}};
@@ -1145,14 +1174,14 @@ const roI=new ResizeObserver(()=>{if(view==='exam')sync(false)});roI.observe($('
 const QZ={n:0,sc:0,total:8};
 const ERR=[['ok','Doğru pozisyon'],['under','Rotasyon eksik'],['over','Rotasyon fazla'],['tube','Tüp açılı (kranial)']];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function startQuiz(){QZ.n=0;QZ.sc=0;$('#qText').textContent='Gerçek BT yükleniyor…';$('#qOpts').innerHTML='';loadCT().then(nextQ)}
+function startQuiz(){if(PROJ[cur].reg==='chest')cur='apExt';QZ.n=0;QZ.sc=0;$('#qText').textContent='Gerçek BT yükleniyor…';$('#qOpts').innerHTML='';loadCT().then(nextQ)}
 function nextQ(){
  $('#qNext').hidden=true;$('#qFb').textContent='';$('#qRefW').hidden=true;$('#qRefL').hidden=true;
  if(QZ.n>=QZ.total){const b=Math.max(ld('qbest',0),QZ.sc);sv('qbest',b);
   $('#qProg').textContent='';$('#qText').textContent=`Bitti: ${QZ.sc}/${QZ.total} doğru (en iyi ${b}/${QZ.total})`;
   $('#qOpts').innerHTML='<button class="btn" id="qAgain">Tekrar başla</button>';$('#qAgain').onclick=startQuiz;return}
  QZ.n++;$('#qProg').textContent=`Soru ${QZ.n}/${QZ.total} · Puan ${QZ.sc}`;
- const ids=Object.keys(PROJ),k=ids[Math.floor(Math.random()*ids.length)],pj=PROJ[k];
+ const ids=Object.keys(PROJ).filter(i=>!PROJ[i].reg),k=ids[Math.floor(Math.random()*ids.length)],pj=PROJ[k];
  const j=a=>Math.round((Math.random()-.5)*a);
  const T0=tgt(k);const p={...T0,det:pj.det,rot:T0.rot+j(6),arm:T0.arm+j(10),cx:T0.cx+j(2),cy:T0.cy+j(2)};
  let q,opts,ans;

@@ -1,0 +1,90 @@
+{
+ "id": "s1384",
+ "dims": [
+  171,
+  105,
+  157
+ ],
+ "spacing_cm": 0.25,
+ "origin_cm": [
+  -21.75,
+  -25.5,
+  -12.0
+ ],
+ "origin_note": "chest-frame [x,y,z] cm of the centre of voxel i=0,j=0,k=0 (i.e. x of column 0, y of slice 0, z of row 0). Voxel (i,j,k) centre = [x0+i*s, y0+k*s, z0+j*s], s = spacing_cm",
+ "axes": {
+  "i (tile pixel column, fastest)": "+x (patient LEFT)",
+  "j (tile pixel row)": "+z (ANTERIOR); row 0 = most posterior",
+  "k (tile index = axial slice)": "+y (SUPERIOR); slice 0 = most inferior"
+ },
+ "order": "uint8 [k][j][i] = [y][z][x] in chest-frame axes (i fastest); axial slices are tiles. .bin.gz is the same raw array gzipped",
+ "frame": "chest cm, origin = carina (lowest axial slice of the TotalSegmentator trachea mask that is still one lumen, just above where it splits into the main bronchi; centroid of that slice). +x = patient left, +y = superior, +z = anterior. Right-handed. From scanner RAS+ mm (nibabel canonical, +X = patient right): x=-(R_x-C_x)/10, y=(R_z-C_z)/10, z=(R_y-C_y)/10",
+ "carina_ras_mm": [
+  -4.25,
+  130.44,
+  111.9
+ ],
+ "box_cm": {
+  "x": [
+   -21.75,
+   20.75
+  ],
+  "y": [
+   -25.5,
+   13.5
+  ],
+  "z": [
+   -12.0,
+   14.0
+  ]
+ },
+ "box_note": "voxel-centre range per axis. Box = bbox(lungs, ribs, clavicles, scapulae, sternum) + 2 cm (superior: top of lungs/clavicles/scapulae + 2 cm), inferior extended to 6 cm below lowest lung, widened to the body outline + 1 cm, then clipped to the scanned field",
+ "box_clipped_by_scan_edge": {
+  "x": [
+   false,
+   false
+  ],
+  "y": [
+   false,
+   false
+  ],
+  "z": [
+   false,
+   false
+  ]
+ },
+ "encoding": "v = clip((HU+1000)/3000*255); table removed (set to -1000 HU)",
+ "table_removal": {
+  "components": 14,
+  "removed_frac": 0.1032
+ },
+ "atlas": {
+  "file": "chest_s1384.png",
+  "cols": 12,
+  "rows": 14,
+  "tile_w": 171,
+  "tile_h": 105,
+  "layout": "slice k at col k%cols, row k//cols; inside a tile pixel column = i (x, col 0 = patient right), pixel row = j (z, row 0 = most posterior). Unused tiles are 0."
+ },
+ "labels": {
+  "file": "chest_s1384_labels.png",
+  "same_layout": true,
+  "values": {
+   "1": "lungs",
+   "2": "heart",
+   "3": "ribs",
+   "4": "clavicles",
+   "5": "scapulae",
+   "6": "spine",
+   "7": "sternum"
+  },
+  "note": "TotalSegmentator masks resampled (linear, >=0.5); ribs include costal cartilages; spine = C1-S1 vertebrae; 0 = none. Overlaps: higher value wins."
+ },
+ "source_spacing_mm": [
+  1.5,
+  1.5,
+  1.5
+ ],
+ "source": "TotalSegmentator dataset small v2.0.1 (CC BY 4.0)",
+ "dims_note": "dims = [ni, nj, nk] = [count along x (tile width), along z (tile height), along y (number of axial slices)]"
+}

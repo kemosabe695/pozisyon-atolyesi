@@ -1,6 +1,6 @@
 // Pozisyon Atölyesi çevrimdışı önbellek.
 // Uygulama kabuğu kurulumda önbelleğe alınır; BT ve 3D dosyaları ilk açıldıklarında saklanır.
-const V='pa-v0.8.7';
+const V='pa-v0.9';
 const SHELL=['./','./index.html','./three.min.js','./manifest.webmanifest',
  './fig/body_m.png','./fig/body_f.png','./fig/skel_m.png','./fig/skel_f.png',
  './icons/icon-192.png','./icons/icon-512.png'];
