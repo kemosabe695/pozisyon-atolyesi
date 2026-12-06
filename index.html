@@ -65,17 +65,26 @@ p{margin:6px 0}
 .seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* home */
 #vHome{padding-top:6px}
-.homebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.figw{position:relative;margin:4px auto 0;max-width:520px}
-.figw svg{display:block;width:100%;height:calc(100vh - 150px);min-height:420px}
+.homebar{display:flex;flex-direction:column;gap:8px;padding:2px 0}
+.homebar .ctr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.homebar .ctr::-webkit-scrollbar{display:none}
+.homebar .seg{flex:none}.homebar .seg button{min-height:34px;padding:4px 11px;font-size:14px}
+@media(max-width:380px){.homebar .seg button{padding:4px 8px;font-size:13px}.legend{gap:8px;font-size:12px}}
+.homehead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.homehead b{font-size:17px}
+.legend{display:flex;gap:12px;font-size:12.5px;color:var(--mut);white-space:nowrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:5px;vertical-align:-1px}
+.legend .l1{background:var(--acc);box-shadow:0 0 0 2px rgba(90,169,255,.35)}.legend .l2{border:1.5px solid rgba(255,255,255,.9);background:rgba(255,255,255,.16)}
+.figw{position:relative;margin:4px auto 0;max-width:520px;background:radial-gradient(ellipse 48% 52% at 50% 46%,rgba(120,150,180,.16),rgba(120,150,180,0) 70%)}
+.figw svg{display:block;width:100%;height:calc(100vh - 170px);min-height:420px}
 .skin{fill:url(#skinG);stroke:#5b6672;stroke-width:1}
 .det{fill:none;stroke:#6b7580;stroke-width:.6;stroke-linecap:round;opacity:.8}
 .bones{fill:none;stroke:#e9e2cf;stroke-linecap:round;stroke-linejoin:round}.bones ellipse,.bones circle{fill:rgba(233,226,207,.15);stroke-width:1.6}
 #fig.v-out .skel{display:none}#fig.v-mix .body{opacity:.4}#fig.v-bone .body{opacity:.1}#fig .skel{pointer-events:none}#fig.v-mix .skin{fill-opacity:.35}#fig.v-mix .bones{opacity:.85}#fig.v-bone .skin{fill-opacity:.07}#fig.v-bone .det{display:none}
 .hs{cursor:pointer}
-.hs .dot{fill:rgba(90,169,255,.22);stroke:var(--acc);stroke-width:3;transition:fill .15s}
-.hs:hover .dot,.hs:focus .dot{fill:rgba(90,169,255,.55)}
-.hs.live .dot{fill:rgba(90,169,255,.55);stroke-width:4}
+.hs .dot{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.92);stroke-width:2.5;transition:fill .15s;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.9))}
+.hs:hover .dot,.hs:focus .dot{fill:rgba(214,224,234,.35)}
+.hs.live .dot{fill:rgba(90,169,255,.75);stroke:var(--acc);stroke-width:4;stroke-dasharray:none}
+.hs.live:hover .dot,.hs.live:focus .dot{fill:rgba(90,169,255,.95)}
 .hs .pulse{fill:none;stroke:var(--acc);animation:pl 1.8s infinite}
 @keyframes pl{from{r:12;opacity:1}to{r:32;opacity:0}}
 .hs text{fill:#c9d3dd;font-size:7.5px;pointer-events:none;paint-order:stroke;stroke:#0f1215;stroke-width:2.5px}
@@ -173,7 +182,7 @@ p{margin:6px 0}
 </header>
 
 <nav id="drawer" aria-label="Ana menü">
- <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.8.5 taslak</span></div>
+ <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.8.6 taslak</span></div>
  <button class="di" data-go="home">Ana ekran (bölge seç)</button>
  <button class="di" data-go="quiz">Quiz <small>8 soru</small></button>
  <button class="di" data-go="prog">İlerleme</button>
@@ -187,7 +196,7 @@ p{margin:6px 0}
 
 <main>
 <section class="view" id="vHome">
- <div class="homebar"><p class="mut" id="homeHint">Çalışmak istediğin bölgeye dokun.</p><div class="row" style="margin:0"><div class="seg" id="segSex"><button data-v="m">Erkek</button><button data-v="f">Kadın</button></div><div class="seg" id="segLook"><button data-v="out">Dış</button><button data-v="mix">Saydam</button><button data-v="bone">Kemik</button></div></div></div>
+ <div class="homebar"><div class="homehead"><b id="homeHint">Bölge seç</b><span class="legend"><span><i class="l1"></i>Hazır</span><span><i class="l2"></i>Yakında</span></span></div><div class="ctr"><div class="seg" id="segSex"><button data-v="m">Erkek</button><button data-v="f">Kadın</button></div><div class="seg" id="segLook"><button data-v="out">Dış</button><button data-v="mix">Saydam</button><button data-v="bone">Kemik</button></div></div></div>
  <div class="figw"><svg id="fig" viewBox="0 0 200 440" role="img" aria-label="Anatomik duruşta insan figürü"></svg></div>
 </section>
 
@@ -280,10 +289,10 @@ let ENH=ld('enh',true),LOOK=ld('look','out'),TMODE=ld('tmode','par'),Q=ld('q',1)
 // Arayüz Türkçe yazılır; İngilizce seçiliyse ekrana gelen her metin bu sözlük ve kurallarla çevrilir.
 // Çekim adımları ve "yakında" çekim adları içerik olarak sonra çevrilecek.
 const EN={
-'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.8.5 taslak':'Radiographic positioning practice · v0.8.5 draft',
+'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.8.6 taslak':'Radiographic positioning practice · v0.8.6 draft',
 'Ana ekran (bölge seç)':'Home (choose region)','Quiz':'Quiz','8 soru':'8 questions','İlerleme':'Progress','Premium':'Premium','taslak':'draft',
 'Ayarlar':'Settings','Hakkında ve kaynaklar':'About and sources','Hakkında':'About','Gizlilik ve koşullar':'Privacy and terms','Nasıl kullanılır?':'How to use',
-'Çalışmak istediğin bölgeye dokun.':'Tap the region you want to practise.','Erkek':'Male','Kadın':'Female','Dış':'Outer','Saydam':'See-through','Kemik':'Bone',
+'Çalışmak istediğin bölgeye dokun.':'Tap the region you want to practise.','Bölge seç':'Choose a region','Hazır':'Ready','Erkek':'Male','Kadın':'Female','Dış':'Outer','Saydam':'See-through','Kemik':'Bone',
 '3D oda yükleniyor…':'Loading 3D room…','Hedef (hayalet)':'Target (ghost)','Görüş':'View','Anatomik duruş':'Anatomical position',
 'Tüpe ya da hastaya dokun, sonra sürükle · boş yerde sürükle: dön · +/−: omza yaklaş':'Tap the tube or patient, then drag · drag empty space: orbit · +/−: zoom to shoulder',
 'Pratik':'Practice','Rehber':'Guide','Statif':'Erect stand','Masa':'Table','Dedektör yatay':'Detector landscape','Dikey':'Portrait',
