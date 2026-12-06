@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pozisyon Atölyesi</title>
+<meta name="theme-color" content="#0f1215">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pozisyon">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, klinik, çalışma aracı. Öğrenciye hoca gibi konuşur.
+   IDEA: röntgen odası + PACS ekranı; görüntü paneli köşe yazılı PACS görüntüleyicisi.
+   PICTURE: ana ekranda anatomik duruşta 2D insan figürü; muayenede 3D oda + canlı radyografi.
+   COLOUR and TYPE: koyu grafit, negatoskop beyazı, mavi vurgu, turuncu uyarı. IBM Plex Sans + Mono.
+   LAYOUT: telefonda tek sütun; geniş ekranda iki sütun. */
+:root{color-scheme:dark;--bg:#0f1215;--pan:#181c21;--pan2:#20252c;--line:#2c333c;--ink:#e8edf2;--mut:#9aa6b2;--acc:#5aa9ff;--ok:#5fcf8a;--warn:#ffad5a;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;height:56px;padding:0 8px;background:rgba(15,18,21,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.ib{width:44px;height:44px;border:0;background:none;border-radius:10px;display:grid;place-items:center;cursor:pointer;flex:none}
+.ib:hover,.ib:focus-visible{background:var(--pan2)}
+.ib svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ttl{font-weight:700;font-size:17px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#drawer{position:fixed;z-index:40;top:0;bottom:0;left:0;width:min(300px,84vw);background:var(--pan);border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .22s;padding:12px;overflow-y:auto}
+#drawer.on{transform:none}
+#scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:none}
+#scrim.on{display:block}
+#intro{position:fixed;inset:0;z-index:60;background:rgba(8,10,13,.86);display:none;align-items:center;justify-content:center;padding:16px}
+#intro.on{display:flex}
+#intro .card{background:var(--pan);border:1px solid var(--line);border-radius:18px;max-width:420px;width:100%;padding:22px 20px 16px}
+#intro .ico{width:56px;height:56px;border-radius:14px;background:rgba(90,169,255,.15);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+#intro .ico svg{width:30px;height:30px;stroke:var(--acc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#intro h2{margin:0 0 8px}
+#intro p{margin:0 0 6px;line-height:1.5}
+#intro .dots{display:flex;gap:6px;justify-content:center;margin:14px 0}
+#intro .dots i{width:8px;height:8px;border-radius:99px;background:var(--line)}
+#intro .dots i.on{background:var(--acc);width:20px}
+#intro .nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dh{font-size:13px;color:var(--mut);margin:16px 8px 6px}
+.di{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 10px;border:0;background:none;border-radius:10px;text-align:left;cursor:pointer}
+.di:hover,.di:focus-visible{background:var(--pan2)}
+.di small{color:var(--mut);margin-left:auto;font-size:13px}
+.brand{font-weight:700;font-size:20px;padding:8px}
+.brand span{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+main{max-width:1240px;margin:0 auto}
+.view{padding:12px max(3vw,12px) 40px}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.08;margin:6px 0;text-wrap:balance}
+h2{font-size:20px;margin:18px 0 8px}
+p{margin:6px 0}
+.mut{color:var(--mut)}
+.seg{display:inline-flex;background:var(--pan2);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:8px 12px;min-height:40px;border-radius:9px;cursor:pointer;font-size:15px;color:var(--mut)}
+.seg button.on{background:var(--acc);color:#06121f;font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* home */
+#vHome{padding-top:6px}
+.homebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.figw{position:relative;margin:4px auto 0;max-width:520px}
+.figw svg{display:block;width:100%;height:calc(100vh - 150px);min-height:420px}
+.skin{fill:url(#skinG);stroke:#5b6672;stroke-width:1}
+.det{fill:none;stroke:#6b7580;stroke-width:.6;stroke-linecap:round;opacity:.8}
+.bones{fill:none;stroke:#e9e2cf;stroke-linecap:round;stroke-linejoin:round}.bones ellipse,.bones circle{fill:rgba(233,226,207,.15);stroke-width:1.6}
+#fig.v-out .skel{display:none}#fig.v-mix .body{opacity:.4}#fig.v-bone .body{opacity:.1}#fig .skel{pointer-events:none}#fig.v-mix .skin{fill-opacity:.35}#fig.v-mix .bones{opacity:.85}#fig.v-bone .skin{fill-opacity:.07}#fig.v-bone .det{display:none}
+.hs{cursor:pointer}
+.hs .dot{fill:rgba(90,169,255,.22);stroke:var(--acc);stroke-width:3;transition:fill .15s}
+.hs:hover .dot,.hs:focus .dot{fill:rgba(90,169,255,.55)}
+.hs.live .dot{fill:rgba(90,169,255,.55);stroke-width:4}
+.hs .pulse{fill:none;stroke:var(--acc);animation:pl 1.8s infinite}
+@keyframes pl{from{r:12;opacity:1}to{r:32;opacity:0}}
+.hs text{fill:#c9d3dd;font-size:7.5px;pointer-events:none;paint-order:stroke;stroke:#0f1215;stroke-width:2.5px}
+.side{fill:#c9d3dd;font-size:20px;font-weight:600}
+/* sheet */
+#sheet{position:fixed;z-index:35;left:0;right:0;bottom:0;max-height:82vh;overflow-y:auto;background:var(--pan);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:10px 16px 24px;transform:translateY(105%);transition:transform .22s;max-width:640px;margin:0 auto}
+#sheet:not(.on){visibility:hidden}
+#sheet.on{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
+.shh{display:flex;align-items:center;gap:6px}
+.shh h2{margin:0;flex:1}
+.pj{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.pj:hover,.pj:focus-visible{background:var(--pan2)}
+.pj .n{flex:1}
+.pj .n small{display:block;color:var(--mut);font-size:13px}
+.chev{width:18px;height:18px;stroke:var(--mut);fill:none;stroke-width:2;flex:none}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.tag.free{background:rgba(95,207,138,.15);color:var(--ok)}
+.tag.pre{background:rgba(255,173,90,.15);color:var(--warn)}
+.tag.soon{background:var(--pan2);color:var(--mut)}
+.lock{width:16px;height:16px;stroke:var(--warn);fill:none;stroke-width:2;flex:none}
+/* exam */
+.exam{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
+.p3d{height:min(46vh,460px)}
+.p3d canvas{width:100%;height:100%;display:block;touch-action:none}
+.pimg{background:#000;display:flex;align-items:center;justify-content:center;height:min(42vh,440px)}
+.pimg canvas{display:block;max-width:100%;max-height:100%;touch-action:pan-y pinch-zoom}.pimg canvas.zoomed{touch-action:none}
+.hint{position:absolute;left:8px;bottom:8px;right:60px;font-size:12px;color:#c9d3dd;pointer-events:none;background:rgba(0,0,0,.5);padding:3px 8px;border-radius:8px;width:max-content;max-width:calc(100% - 70px)}
+.tools{position:absolute;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;left:8px}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.tb{border:1px solid var(--line);background:rgba(24,28,33,.92);border-radius:10px;padding:6px 10px;min-height:40px;min-width:40px;font-size:14px;cursor:pointer}
+.zoom .tb{width:44px;height:44px;font-size:22px;line-height:1;padding:0}
+.tb.on{border-color:var(--acc);color:var(--acc)}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px;text-align:center;padding:20px}
+.sel{position:absolute;left:8px;top:56px;font-size:13px;background:rgba(90,169,255,.18);border:1px solid var(--acc);color:#d8e9ff;padding:4px 10px;border-radius:10px;max-width:calc(100% - 16px)}
+.ctl{padding:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.sl label{font-size:15px}
+.sl output{font-size:14px;color:var(--acc);text-align:right;white-space:nowrap}
+.sl input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc)}
+.cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.card{flex:0 0 min(84%,320px);scroll-snap-align:start;background:var(--pan2);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.card b{color:var(--acc);font-family:"IBM Plex Mono",monospace;font-size:13px}
+.btn{border:0;background:var(--acc);color:#06121f;font-weight:600;border-radius:12px;min-height:46px;padding:10px 16px;cursor:pointer}
+.btn.sec{background:var(--pan2);color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,.tb:focus-visible,.pj:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rev{font-size:13px;color:var(--warn);background:rgba(255,173,90,.1);border:1px solid rgba(255,173,90,.3);border-radius:10px;padding:6px 10px;margin:8px 0}
+.fb{list-style:none;padding:0;margin:10px 0}
+.fb li{padding:8px 10px;border-radius:10px;margin-bottom:6px;background:var(--pan2);display:flex;gap:8px}
+.fb li.ok::before{content:"✓";color:var(--ok);font-weight:700}
+.fb li.bad::before{content:"!";color:var(--warn);font-weight:700;width:10px;text-align:center}
+.score{font-size:40px;font-weight:700;line-height:1}
+/* quiz */
+.qw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.qimg{background:#000;border-radius:16px;overflow:hidden;display:flex;justify-content:center}
+.qimg canvas{max-width:100%;display:block}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{border:1px solid var(--line);background:var(--pan);border-radius:12px;min-height:50px;padding:10px 14px;text-align:left;cursor:pointer}
+.opt.right{border-color:var(--ok);background:rgba(95,207,138,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.12)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl td,.tbl th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left}
+.tbl td.n{text-align:right;font-family:"IBM Plex Mono",monospace}
+.box{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+@media(min-width:900px){
+ .exam{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"s c" "i c"}
+ .p3d{grid-area:s;height:48vh}.pimg{grid-area:i;height:40vh}.ctlp{grid-area:c;align-self:start}
+}
+@media(max-width:700px){.qw{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <button class="ib" id="menuBtn" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+ <button class="ib" id="backBtn" aria-label="Ana ekrana dön" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <div class="ttl" id="ttl">Pozisyon Atölyesi</div>
+</header>
+
+<nav id="drawer" aria-label="Ana menü">
+ <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.8.3 taslak</span></div>
+ <button class="di" data-go="home">Ana ekran (bölge seç)</button>
+ <button class="di" data-go="quiz">Quiz <small>8 soru</small></button>
+ <button class="di" data-go="prog">İlerleme</button>
+ <button class="di" data-go="prem">Premium <small>taslak</small></button>
+ <button class="di" data-go="set">Ayarlar</button>
+ <button class="di" data-go="about">Hakkında ve kaynaklar</button>
+ <button class="di" data-go="legal">Gizlilik ve koşullar</button>
+ <button class="di" id="dIntro">Nasıl kullanılır?</button>
+</nav>
+<div id="scrim"></div>
+
+<main>
+<section class="view" id="vHome">
+ <div class="homebar"><p class="mut" id="homeHint">Çalışmak istediğin bölgeye dokun.</p><div class="row" style="margin:0"><div class="seg" id="segSex"><button data-v="m">Erkek</button><button data-v="f">Kadın</button></div><div class="seg" id="segLook"><button data-v="out">Dış</button><button data-v="mix">Saydam</button><button data-v="bone">Kemik</button></div></div></div>
+ <div class="figw"><svg id="fig" viewBox="0 0 200 440" role="img" aria-label="Anatomik duruşta insan figürü"></svg></div>
+</section>
+
+<section class="view" id="vExam" hidden>
+ <div class="exam">
+  <div class="panel p3d" id="p3d"><canvas id="c3d"></canvas>
+   <div class="load" id="load3d">3D oda yükleniyor…</div>
+   <div class="tools"><div class="seg" id="segLook3"><button data-v="out">Dış</button><button data-v="mix">Saydam</button><button data-v="bone">Kemik</button></div><button class="tb" id="tGhost">Hedef (hayalet)</button><button class="tb" id="tCam">Görüş</button><button class="tb" id="tAnat">Anatomik duruş</button></div>
+   <div class="sel" id="selInfo" hidden></div>
+   <div class="zoom"><button class="tb" id="z3p" aria-label="Yakınlaştır">+</button><button class="tb" id="z3m" aria-label="Uzaklaştır">−</button></div>
+   <div class="hint" id="hint3d">Tüpe ya da hastaya dokun, sonra sürükle · boş yerde sürükle: dön · +/−: omza yaklaş</div>
+  </div>
+  <div class="panel pimg" id="pimg"><canvas id="cimg"></canvas>
+   <div class="zoom"><button class="tb" id="zip" aria-label="Görüntüyü yakınlaştır">+</button><button class="tb" id="zim" aria-label="Görüntüyü uzaklaştır">−</button></div>
+  </div>
+  <div class="panel ctlp"><div class="ctl">
+   <div class="row"><div class="seg" id="segMode"><button data-v="practice">Pratik</button><button data-v="guide">Rehber</button></div></div>
+   <div id="modePanel"></div>
+   <div class="row" style="margin-top:12px">
+    <div class="seg" id="segSetup"><button data-v="erect">Statif</button><button data-v="table">Masa</button></div>
+    <div class="seg" id="segDet"><button data-v="land">Dedektör yatay</button><button data-v="port">Dikey</button></div>
+   </div>
+   <div class="row"><div class="seg" id="segFace"><button data-v="AP">Sırtı dedektöre (AP)</button><button data-v="PA">Yüzü dedektöre (PA)</button></div></div>
+   <div id="sliders"></div>
+  </div></div>
+ </div>
+</section>
+
+<section class="view" id="vQuiz" hidden>
+ <h1>Omuz quiz</h1>
+ <p class="mut" id="qProg"></p>
+ <div class="qw">
+  <div><div class="qimg"><canvas id="qc"></canvas></div><p class="mut" id="qRefL" hidden>Doğru pozisyondaki referans:</p><div class="qimg" id="qRefW" hidden><canvas id="qr"></canvas></div></div>
+  <div><h2 id="qText"></h2><div class="opts" id="qOpts"></div><p id="qFb"></p><button class="btn" id="qNext" hidden>Sonraki soru</button></div>
+ </div>
+</section>
+
+<section class="view" id="vProg" hidden><h1>İlerleme</h1><p class="mut">Bu cihazda saklanır. Hesap ve eşitleme ileride gelecek.</p><div class="box"><table class="tbl" id="progT"></table></div><div class="box"><h2 style="margin-top:0">Uygulamadaki çekimler</h2><table class="tbl" id="progC"></table></div><div class="box"><h2 style="margin-top:0">İstek listem</h2><ul id="progW" style="margin:0;padding-left:20px"></ul></div></section>
+
+<section class="view" id="vPrem" hidden>
+ <h1>Premium (taslak)</h1>
+ <p class="mut">Ödeme henüz yok. Bu sayfa planlanan ücretsiz/premium ayrımını göstermek için.</p>
+ <div class="box"><h2 style="margin-top:0">Ücretsiz</h2><p>Her bölgeden temel projeksiyonlar, Pratik ve Rehber, günlük quiz.</p></div>
+ <div class="box"><h2 style="margin-top:0">Premium</h2><p>Tüm projeksiyonlar (ör. aksiller omuz), sınırsız quiz, ayrıntılı istatistik, reklamsız kullanım, çevrimdışı mod.</p></div>
+</section>
+
+<section class="view" id="vSet" hidden>
+ <h1>Ayarlar</h1>
+ <div class="box"><h2 style="margin-top:0">Hasta anatomisi</h2><div class="seg" id="segSex2"><button data-v="m">Erkek</button><button data-v="f">Kadın</button></div></div>
+ <div class="box"><h2 style="margin-top:0">Görüntü kalitesi</h2><p class="mut">Telefon ısınır ya da takılırsa "Düşük" seç.</p><div class="seg" id="segQ"><button data-v="0">Düşük</button><button data-v="1">Orta</button><button data-v="2">Yüksek</button></div></div>
+ <div class="box"><h2 style="margin-top:0">Görüntü işleme</h2><p class="mut">Gerçek cihazlardaki gibi kenar keskinleştirme ve kontrast dengeleme.</p><div class="seg" id="segEnh"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div><div class="box"><h2 style="margin-top:0">Dil</h2><div class="seg" id="segLang"><button data-v="tr">Türkçe</button><button data-v="en">English</button></div><p class="mut">Arayüz çevrildi. Çekim adımları, pozisyon açıklamaları ve henüz hazır olmayan çekimlerin adları şimdilik Türkçe.</p></div>
+ <div class="box"><h2 style="margin-top:0">Verileri sıfırla</h2><button class="btn sec" id="reset">İlerlemeyi sil</button> <span class="mut" id="resetMsg"></span></div>
+</section>
+
+<section class="view" id="vSoon" hidden>
+ <h1 id="soonT"></h1>
+ <div class="box"><p><span class="tag soon">yakında</span></p><p>Bu çekim hazırlanıyor. Görüntüsü için uygun ve ticari kullanıma açık bir BT verisi ile eğitmen kontrolünden geçmiş pozisyon bilgisi gerekiyor.</p><p class="mut" id="soonReg"></p>
+ <button class="btn" id="soonVote"></button><p class="mut" id="soonMsg"></p></div>
+ <div class="box"><h2 style="margin-top:0">Şimdilik</h2><p>Hazır çekimleri ana ekrandaki yanıp sönen bölgelerden açabilirsin.</p><button class="btn sec" data-go2="home">Ana ekrana dön</button></div>
+</section>
+
+<section class="view" id="vLegal" hidden>
+ <h1>Gizlilik ve koşullar (taslak)</h1>
+ <div class="rev">Taslak metindir; yayından önce gözden geçirilecek.</div>
+ <div class="box"><h2 style="margin-top:0">Gizlilik</h2><p>Uygulama hesap istemez. İlerlemen, ayarların ve istek listen yalnızca bu cihazın tarayıcısında saklanır ve hiçbir sunucuya gönderilmez. Ayarlar &gt; Verileri sıfırla ile silebilirsin.</p><p class="mut">İleride reklam ya da ödeme eklenirse bu bölüm güncellenecek ve senden izin istenecek.</p></div>
+ <div class="box"><h2 style="margin-top:0">Kullanım koşulları</h2><p>Bu uygulama yalnızca eğitim amaçlıdır. Tanı koymak ya da gerçek hastada çekim parametresi seçmek için kullanılmaz. Gerçek çekimlerde kurumunun protokolüne ve sorumlu hekime uy.</p><p>Simüle görüntüler gerçek radyografiden farklı olabilir.</p></div>
+</section>
+
+<section class="view" id="vAbout" hidden>
+ <h1>Hakkında ve kaynaklar</h1>
+ <div class="rev">Bu bir taslaktır. Pozisyonlama bilgileri bir eğitmen tarafından henüz kontrol edilmedi.</div>
+ <div class="box"><h2 style="margin-top:0">Görüntüler nasıl üretiliyor?</h2><p>Radyografi, tüpten dedektöre giden ışınların bir hacim içinden geçirilmesiyle (DRR) telefonun ekran kartında anlık hesaplanır.</p><p>Görüntüler gerçek, anonim BT taramalarından üretilir: TotalSegmentator veri setinden iki travma BT'si (s1029, erkek 68; s0970, kadın 50). Kol rotasyonu, humerus kemiği BT içinde kendi ekseni etrafında döndürülerek taklit edilir (yaklaşık). Cihaz WebGL2 desteklemiyorsa basit bir fantom kullanılır.</p><p>Kaynak: Wasserthal J. ve ark., TotalSegmentator: robust segmentation of 104 anatomical structures in CT images, Radiology: AI 2023. Veri seti: <a href="https://zenodo.org/records/10047263" style="color:var(--acc)">Zenodo 10047263</a>, CC BY 4.0. Veri kırpıldı, yeniden örneklendi ve 8 bite dönüştürüldü.</p></div>
+ <div class="box"><h2 style="margin-top:0">Lisanslar</h2><p>3D: three.js (MIT). Yazı tipi: IBM Plex (OFL). BT verisi: Wasserthal ve ark., TotalSegmentator veri seti (Zenodo 10047263), CC BY 4.0.</p><p>Ana sayfa vücut çizimleri: Goran_tek-en, Wikimedia Commons, CC BY-SA 4.0 (değiştirilmiş; değiştirilmiş hâli de CC BY-SA 4.0). İskelet çizimi: Mikael Häggström, LadyofHats temelli, kamu malı. 3D hasta modeli: Microsoft Rocketbox Avatar Library, MIT lisansı, Copyright (c) 2020 Microsoft (<a href="human/LICENSE.txt" target="_blank">lisans</a>). Ayrıntılar: <a href="fig/LICENSES.txt" target="_blank">fig/LICENSES.txt</a>.</p></div>
+</section>
+</main>
+
+<div id="intro" role="dialog" aria-modal="true" aria-label="Tanıtım"><div class="card"><div class="ico" id="inIco"></div><h2 id="inT"></h2><div id="inB"></div><div class="dots" id="inD"></div><div class="nav"><button class="btn sec" id="inSkip">Atla</button><button class="btn" id="inNext">İleri</button></div></div></div>
+<div id="sheet" role="dialog" aria-label="Çekimler"><div class="grab"></div><div class="shh"><button class="ib" id="shBack" aria-label="Geri" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="shT"></h2></div><div id="shL"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const D2R=Math.PI/180;
+const ld=(k,d)=>{try{const v=localStorage.getItem('pa_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem('pa_'+k,JSON.stringify(v))}catch(e){}};
+const QUAL=[{n:150,s:90,pr:1},{n:256,s:150,pr:1.5},{n:400,s:230,pr:2}];
+let ENH=ld('enh',true),LOOK=ld('look','out'),TMODE=ld('tmode','par'),Q=ld('q',1),LANG=ld('lang','tr'),SEX=ld('sex','m');
+/* ---------- DİL (TR → EN) ---------- */
+// Arayüz Türkçe yazılır; İngilizce seçiliyse ekrana gelen her metin bu sözlük ve kurallarla çevrilir.
+// Çekim adımları ve "yakında" çekim adları içerik olarak sonra çevrilecek.
+const EN={
+'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.8.3 taslak':'Radiographic positioning practice · v0.8.3 draft',
+'Ana ekran (bölge seç)':'Home (choose region)','Quiz':'Quiz','8 soru':'8 questions','İlerleme':'Progress','Premium':'Premium','taslak':'draft',
+'Ayarlar':'Settings','Hakkında ve kaynaklar':'About and sources','Hakkında':'About','Gizlilik ve koşullar':'Privacy and terms','Nasıl kullanılır?':'How to use',
+'Çalışmak istediğin bölgeye dokun.':'Tap the region you want to practise.','Erkek':'Male','Kadın':'Female','Dış':'Outer','Saydam':'See-through','Kemik':'Bone',
+'3D oda yükleniyor…':'Loading 3D room…','Hedef (hayalet)':'Target (ghost)','Görüş':'View','Anatomik duruş':'Anatomical position',
+'Tüpe ya da hastaya dokun, sonra sürükle · boş yerde sürükle: dön · +/−: omza yaklaş':'Tap the tube or patient, then drag · drag empty space: orbit · +/−: zoom to shoulder',
+'Pratik':'Practice','Rehber':'Guide','Statif':'Erect stand','Masa':'Table','Dedektör yatay':'Detector landscape','Dikey':'Portrait',
+'Sırtı dedektöre (AP)':'Back to detector (AP)','Yüzü dedektöre (PA)':'Facing detector (PA)',
+'Hasta rotasyonu':'Patient rotation','Kol rotasyonu':'Arm rotation','Tüp açısı':'Tube angle','Merkez ışın: yatay':'Central ray: horizontal','Merkez ışın: dikey':'Central ray: vertical',
+'SID (odak–dedektör mesafesi)':'SID (source–image distance)','0° (düz)':'0° (straight)','dik (0°)':'perpendicular (0°)','humerus başında':'at humeral head','humerus başı hizası':'level of humeral head',
+'Omuz quiz':'Shoulder quiz','Doğru pozisyondaki referans:':'Reference in correct position:','Sonraki soru':'Next question','Tekrar başla':'Start again',
+'Bu görüntü hangi projeksiyon?':'Which projection is this image?','Doğru pozisyon':'Correct position','Rotasyon eksik':'Under-rotated','Rotasyon fazla':'Over-rotated','Tüp açılı (kranial)':'Tube angled (cranial)',
+'Doğru.':'Correct.','Yanlış.':'Wrong.','Gerçek BT yükleniyor…':'Loading real CT…','BT yüklenemedi, temsili fantom gösteriliyor.':'CT failed to load, showing a simple phantom.',
+'3D oda yüklenemedi. Görüntü ve kontroller yine çalışır.':'3D room failed to load. Image and controls still work.',
+'Bu cihazda saklanır. Hesap ve eşitleme ileride gelecek.':'Stored on this device. Accounts and sync will come later.',
+'Çekim':'View','En iyi':'Best','Deneme':'Attempts','Quiz (en iyi)':'Quiz (best)','Uygulamadaki çekimler':'Views in the app','Bölge':'Region','Hazır çekim':'Ready','Toplam':'Total','İstek listem':'My wish list',
+'Boş. "Yakında" etiketli bir çekime dokunup ekleyebilirsin.':'Empty. Tap a view marked "coming soon" to add it.',
+'Premium (taslak)':'Premium (draft)','Ödeme henüz yok. Bu sayfa planlanan ücretsiz/premium ayrımını göstermek için.':'No payments yet. This page shows the planned free/premium split.',
+'Ücretsiz':'Free','Her bölgeden temel projeksiyonlar, Pratik ve Rehber, günlük quiz.':'Basic projections for every region, Practice and Guide, daily quiz.',
+'Tüm projeksiyonlar (ör. aksiller omuz), sınırsız quiz, ayrıntılı istatistik, reklamsız kullanım, çevrimdışı mod.':'All projections (e.g. axillary shoulder), unlimited quiz, detailed stats, no ads, offline mode.',
+'Hasta anatomisi':'Patient anatomy','Görüntü kalitesi':'Image quality','Telefon ısınır ya da takılırsa "Düşük" seç.':'Choose "Low" if your phone gets hot or stutters.',
+'Düşük':'Low','Orta':'Medium','Yüksek':'High','Görüntü işleme':'Image processing','Gerçek cihazlardaki gibi kenar keskinleştirme ve kontrast dengeleme.':'Edge enhancement and contrast balancing like real systems.',
+'Açık':'On','Kapalı':'Off','Dil':'Language','Verileri sıfırla':'Reset data','İlerlemeyi sil':'Delete progress','Silindi.':'Deleted.',
+'Arayüz çevrildi. Çekim adımları, pozisyon açıklamaları ve henüz hazır olmayan çekimlerin adları şimdilik Türkçe.':'The interface is translated. Positioning steps, descriptions and names of upcoming views are still in Turkish for now.',
+'yakında':'coming soon','Yakında':'Coming soon','Hazırlanıyor':'In preparation','ücretsiz':'free','premium':'premium','Premium ile açılacak':'Unlocks with Premium','Henüz denenmedi':'Not tried yet',
+'Bu çekim hazırlanıyor. Görüntüsü için uygun ve ticari kullanıma açık bir BT verisi ile eğitmen kontrolünden geçmiş pozisyon bilgisi gerekiyor.':'This view is in preparation. It needs suitable CT data licensed for commercial use and positioning content reviewed by an instructor.',
+'Şimdilik':'For now','Hazır çekimleri ana ekrandaki yanıp sönen bölgelerden açabilirsin.':'Open ready views from the pulsing regions on the home screen.','Ana ekrana dön':'Back to home',
+'Bu çekimi istiyorum':'I want this view','İstek listemden çıkar':'Remove from my wish list','İstek listende (İlerleme sayfasında görünür).':'On your wish list (shown on the Progress page).',
+'Gizlilik ve koşullar (taslak)':'Privacy and terms (draft)','Taslak metindir; yayından önce gözden geçirilecek.':'Draft text; will be reviewed before release.','Gizlilik':'Privacy',
+'Uygulama hesap istemez. İlerlemen, ayarların ve istek listen yalnızca bu cihazın tarayıcısında saklanır ve hiçbir sunucuya gönderilmez. Ayarlar > Verileri sıfırla ile silebilirsin.':'No account needed. Your progress, settings and wish list are stored only in this device\'s browser and never sent to a server. Delete them in Settings > Reset data.',
+'İleride reklam ya da ödeme eklenirse bu bölüm güncellenecek ve senden izin istenecek.':'If ads or payments are added later, this section will be updated and you will be asked for consent.',
+'Kullanım koşulları':'Terms of use','Bu uygulama yalnızca eğitim amaçlıdır. Tanı koymak ya da gerçek hastada çekim parametresi seçmek için kullanılmaz. Gerçek çekimlerde kurumunun protokolüne ve sorumlu hekime uy.':'This app is for education only. Do not use it for diagnosis or to choose exposure settings for real patients. For real exams, follow your department\'s protocol and the responsible physician.',
+'Simüle görüntüler gerçek radyografiden farklı olabilir.':'Simulated images may differ from real radiographs.',
+'Bu bir taslaktır. Pozisyonlama bilgileri bir eğitmen tarafından henüz kontrol edilmedi.':'This is a draft. Positioning content has not yet been reviewed by an instructor.',
+'Görüntüler nasıl üretiliyor?':'How are the images made?','Lisanslar':'Licenses','lisans':'license',
+'Radyografi, tüpten dedektöre giden ışınların bir hacim içinden geçirilmesiyle (DRR) telefonun ekran kartında anlık hesaplanır.':'The radiograph is computed live on your phone\'s GPU by casting rays from the tube to the detector through a volume (DRR).',
+'Bölgeni seç':'Choose a region','Ana ekrandaki figürde çalışmak istediğin bölgeye dokun. Yanıp sönen noktalarda hazır çekimler var.':'Tap the region you want to practise on the home figure. Pulsing dots have ready views.',
+'Erkek/Kadın ve Dış/Saydam/Kemik düğmeleriyle figürü değiştirebilirsin.':'Use Male/Female and Outer/See-through/Bone to change the figure.',
+'Hastayı ve tüpü konumlandır':'Position the patient and tube','Çekim ekranında 3D odada tüpe ya da hastaya dokunup sürükle. Altındaki röntgen görüntüsü gerçek BT verisinden anında yeniden hesaplanır.':'On the exam screen, tap and drag the tube or patient in the 3D room. The X-ray below is recomputed instantly from real CT data.',
+'Rehber modu adım adım anlatır, Pratik modu pozisyonunu puanlar.':'Guide mode explains step by step; Practice mode scores your positioning.',
+'Kendini sına':'Test yourself','Sol menüdeki Quiz ile görüntüye bakıp hatayı bul. Puanların İlerleme sayfasında bu cihazda saklanır.':'Use Quiz in the left menu to spot the error in an image. Scores are kept on this device under Progress.',
+'Bu uygulama eğitim amaçlıdır; içerik henüz eğitmen kontrolünden geçmedi.':'This app is for education; content has not yet been reviewed by an instructor.',
+'Atla':'Skip','İleri':'Next','Başla':'Start','Menü':'Menu','Ana menü':'Main menu','Anatomik duruşta insan figürü':'Human figure in anatomical position',
+'Yakınlaştır':'Zoom in','Uzaklaştır':'Zoom out','Görüntüyü yakınlaştır':'Zoom image in','Görüntüyü uzaklaştır':'Zoom image out','Tanıtım':'Introduction','Çekimler':'Views','Geri':'Back',
+'Görüntüde ne görmeliyim?':'What should I see on the image?','Eğitmen kontrolü bekliyor: içerik ders kitabı özetidir, hocanla doğrula.':'Awaiting instructor review: textbook summary, check with your instructor.',
+'Doğru pozisyonu göster':'Show correct position','Şimdi sen dene':'Now you try','Kontrol et':'Check','Baştan başla':'Start over',
+'Hasta anatomik duruşta.':'Patient is in anatomical position. Position for','için konumlandır, sonra kontrol et. Takılırsan "Rehber"e bak.':', then check. If stuck, see "Guide".',
+'Mükemmel. Görüntüyü hedefle karşılaştır.':'Perfect. Compare the image with the target.','"Hedef (hayalet)" ile doğru pozu görebilirsin.':'Use "Target (ghost)" to see the correct pose.',
+'Tüp açısı uygun (dik)':'Tube angle OK (perpendicular)','Yukarı':'Up','Aşağı':'Down','Kol iç':'Arm int.','Kol dış':'Arm ext.',
+'Hasta seçili: sağa-sola sürükle = döndür.':'Patient selected: drag left-right to rotate.','Tüp seçili: sürükle ya da tuşlarla taşı.':'Tube selected: drag or use the buttons.',
+'Açı sabit':'Fixed angle','Omza kilitli':'Locked to shoulder','Bu cihaz WebGL desteklemiyor.':'This device does not support WebGL.','temsili fantom':'simple phantom',
+'Omuz AP – dış rotasyon':'Shoulder AP – external rotation','Omuz AP – iç rotasyon':'Shoulder AP – internal rotation','Omuz Grashey (AP oblik)':'Shoulder Grashey (AP oblique)','Omuz skapular Y (PA oblik)':'Shoulder scapular Y (PA oblique)',
+'AP – dış rotasyon':'AP – external rotation','AP – iç rotasyon':'AP – internal rotation','Grashey (AP oblik)':'Grashey (AP oblique)','skapular Y (PA oblik)':'scapular Y (PA oblique)',
+'AP dış rot.':'AP ext. rot.','AP iç rot.':'AP int. rot.','Skapular Y':'Scapular Y',
+'Kafatası':'Skull','Paranazal sinüsler':'Paranasal sinuses','Yüz kemikleri':'Facial bones','Servikal vertebra':'Cervical spine','Boyun yumuşak doku':'Neck soft tissue','Omuz':'Shoulder',
+'Klavikula':'Clavicle','Akromiyoklaviküler eklem':'Acromioclavicular joint','Skapula':'Scapula','Akciğer':'Lungs','Kaburgalar':'Ribs','Sternum':'Sternum','Torakal vertebra':'Thoracic spine','Skolyoz':'Scoliosis',
+'Humerus':'Humerus','Dirsek':'Elbow','Ön kol':'Forearm','El':'Hand','El bileği':'Wrist','Parmaklar':'Fingers','Batın':'Abdomen','Lomber vertebra':'Lumbar spine','Sakrum ve koksiks':'Sacrum and coccyx',
+'Pelvis':'Pelvis','Kalça':'Hip','Femur':'Femur','Diz':'Knee','Patella':'Patella','Alt ekstremite aks':'Lower-limb alignment','Tibia-fibula':'Tibia-fibula','Ayak bileği':'Ankle','Ayak':'Foot','Kalkaneus':'Calcaneus',
+'Kafa':'Head','Boyun':'Neck','Toraks':'Chest','Kol':'Arm','Dirsek ve ön kol':'Elbow & forearm','El ve el bileği':'Hand & wrist','Pelvis ve kalça':'Pelvis & hip','Uyluk':'Thigh','Bacak':'Lower leg','Ayak ve ayak bileği':'Foot & ankle',
+};
+const W_={'dış':'external','iç':'internal','nötr':'neutral','fazla':'over','az':'under','kranial':'cranial','kaudal':'caudal','sırtı':'back','yüzü':'face','süperior':'superior','inferior':'inferior','medial':'medial','lateral':'lateral','Erkek':'Male','Kadın':'Female'};
+const w_=x=>W_[x]||EN[x]||x;
+const RULES=[
+[/^(\d+) çekim hazır$/,(m,a)=>`${a} ready`],[/^(\d+) çekim · yakında$/,(m,a)=>`${a} views · coming soon`],
+[/^En iyi pratik puanı: (\d+)%$/,(m,a)=>`Best practice score: ${a}%`],[/^Adım (\d+)\/(\d+)$/,(m,a,b)=>`Step ${a}/${b}`],
+[/^Bölge: (.*?)( › (.*))?$/,(m,a,b,c)=>`Region: ${w_(a)}${c?' › '+w_(c):''}`],[/^(.*) \(sağ\)$/,(m,a)=>`${w_(a)} (right)`],
+[/^SID (\d+) cm · Tüp (.*)$/,(m,a,b)=>`SID ${a} cm · Tube ${b}`],[/^gerçek BT · (\S+), (\d+)$/,(m,a,b)=>`real CT · ${w_(a)}, ${b}`],
+[/^dış (\d+)°( \(anatomik\))?$/,(m,a,b)=>`external ${a}°${b?' (anatomical)':''}`],[/^iç (\d+)°$/,(m,a)=>`internal ${a}°`],[/^nötr \((.*)\)$/,(m,a)=>`neutral (${a})`],
+[/^(\d+)° etkilenen taraf dedektöre \((\w+)\)$/,(m,a,b)=>`${a}° affected side to detector (${b})`],[/^(\d+)° ters yöne \((\w+)\)$/,(m,a,b)=>`${a}° opposite way (${b})`],
+[/^([\d.]+)° (kranial|kaudal)$/,(m,a,b)=>`${a}° ${w_(b)}`],[/^([\d.]+) cm (süperior|inferior|medial|lateral)$/,(m,a,b)=>`${a} cm ${w_(b)}`],
+[/^Hasta yönü doğru \((\w+)\)$/,(m,a)=>`Patient orientation correct (${a})`],
+[/^Hasta yönü yanlış: (sırtı|yüzü) dedektöre olmalı \((\w+)\)$/,(m,a,b)=>`Wrong orientation: patient's ${w_(a)} should face the detector (${b})`],
+[/^Rotasyon (-?\d+)° \(hedef (\d+)°, uygun\)$/,(m,a,b)=>`Rotation ${a}° (target ${b}°, OK)`],
+[/^Rotasyon ([-+]?\d+)°: (fazla|az) döndürülmüş \(hedef (\d+)° ±(\d+)\)$/,(m,a,b,c,d)=>`Rotation ${a}°: ${w_(b)}-rotated (target ${c}° ±${d})`],
+[/^Kol rotasyonu uygun \((\S+)\)$/,(m,a)=>`Arm rotation OK (${w_(a)})`],[/^Kol rotasyonu ([-+]?\d+)°: kol (\S+) rotasyonda olmalı$/,(m,a,b)=>`Arm rotation ${a}°: arm should be in ${w_(b)} rotation`],
+[/^Tüp açısı ([-+]?\d+)° \((kranial|kaudal)\): ışın dik olmalı$/,(m,a,b)=>`Tube angle ${a}° (${w_(b)}): beam should be perpendicular`],
+[/^Merkezleme uygun \(([\d.]+) cm sapma\)$/,(m,a)=>`Centring OK (${a} cm off)`],
+[/^Merkez ışın ([\d.]+ cm fazla .*)$/,(m,a)=>'Central ray '+a.replace(/([\d.]+) cm fazla (\S+)/g,(x,n,d)=>`${n} cm too ${w_(d)}`)],
+[/^SID (\d+) cm uygun$/,(m,a)=>`SID ${a} cm OK`],[/^SID (\d+) cm: omuz için 100 cm civarı olmalı$/,(m,a)=>`SID ${a} cm: should be about 100 cm for the shoulder`],
+[/^En iyi: (\d+)% · (\d+)\. deneme$/,(m,a,b)=>`Best: ${a}% · attempt ${b}`],[/^Bitti: (\d+)\/(\d+) doğru \(en iyi (\d+)\/(\d+)\)$/,(m,a,b,c,d)=>`Done: ${a}/${b} correct (best ${c}/${d})`],
+[/^Hedef: (.*)\. Görüntü doğru mu, değilse hata ne\?$/,(m,a)=>`Target: ${w_(a)}. Is the image correct? If not, what is wrong?`],
+[/^(\d+)\/(\d+) · (.*)$/,(m,a,b,c)=>`${a}/${b} · ${w_(c)}`],
+[/^Gerçek BT yükleniyor… (.*)$/,(m,a)=>`Loading real CT… ${a}`],
+[/^Soru (\d+)\/(\d+) · Puan (\d+)$/,(m,a,b,c)=>`Question ${a}/${b} · Score ${c}`],
+];
+function T(s){if(LANG!=='en'||!s)return s;const t=s.trim();if(!t)return s;let o=EN[t];
+ if(o==null)for(const [re,f] of RULES){const m=t.match(re);if(m){o=f(...m);break}}
+ if(o==null)return s;const i=s.indexOf(t);return (o[0]===','?s.slice(0,i).trimEnd():s.slice(0,i))+o+s.slice(i+t.length)}
+function trNode(n){if(n.nodeType===3){if(n.parentElement&&n.parentElement.closest('script,style'))return;const v=T(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
+ if(n.nodeType!==1)return;for(const a of ['aria-label','title']){const x=n.getAttribute(a);if(x){const v=T(x);if(v!==x)n.setAttribute(a,v)}}
+ const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let c;while(c=w.nextNode()){if(c===n)continue;if(c.nodeType===3)trNode(c);else for(const a of ['aria-label','title']){const x=c.getAttribute(a);if(x){const v=T(x);if(v!==x)c.setAttribute(a,v)}}}}
+const MO=new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode)}});
+function langApply(){document.documentElement.lang=LANG;document.title=T('Pozisyon Atölyesi');if(LANG==='en'){trNode(document.body);MO.observe(document.body,{subtree:true,childList:true,characterData:true})}}
+
+
+/* ---------- İÇERİK (eğitmen kontrolü bekliyor) ---------- */
+const PROJ={
+ apExt:{name:'Omuz AP – dış rotasyon',short:'AP dış rot.',det:'land',
+  t:{face:'AP',rot:0,arm:45,tube:0,cx:3.9,cy:-0.9,sid:100},tol:{rot:8,arm:20,tube:5,c:2.5},
+  steps:['Hasta ayakta (statif) ya da sırtüstü (masa). Sırtı dedektöre.','Skapula dedektöre değmiyorsa gövdeyi etkilenen tarafa hafifçe çevir.','Kol hafif abdüksiyonda, avuç içi öne (supinasyon). Epikondiller dedektöre paralel = dış rotasyon.','Merkez ışın dik (0°), korakoid çıkıntının yaklaşık 2,5 cm altına.','SID 100 cm, nefes tutturulur. R markerini koy.'],
+  see:'Büyük tüberkül lateralde profilde görülür. Humerus başı ile glenoid kısmen üst üste biner (bu normal).'},
+ apInt:{name:'Omuz AP – iç rotasyon',short:'AP iç rot.',det:'land',
+  t:{face:'AP',rot:0,arm:-45,tube:0,cx:3.9,cy:-0.9,sid:100},tol:{rot:8,arm:20,tube:5,c:2.5},
+  steps:['Hasta sırtı dedektöre, AP dış rotasyondaki gibi.','Dirsek hafif bükülü, elin sırtı uyluğa (pronasyon). Epikondiller dedektöre dik = iç rotasyon.','Merkez ışın dik, korakoidin yaklaşık 2,5 cm altına.','SID 100 cm, nefes tutturulur.'],
+  see:'Küçük tüberkül medialde profilde görülür; büyük tüberkül humerus başının üstüne biner.'},
+ grashey:{name:'Omuz Grashey (AP oblik)',short:'Grashey',det:'land',
+  t:{face:'AP',rot:40,arm:0,tube:0,cx:1,cy:0,sid:100},tol:{rot:6,arm:25,tube:5,c:2.5},
+  steps:['Hasta sırtı dedektöre.','Gövdeyi etkilenen tarafa doğru 35–45° posterior oblik çevir (sağ omuz için RPO). Skapula dedektöre paralel olur.','Kol hafif abdüksiyonda, nötral rotasyon.','Merkez ışın dik; omzun süperolateral kenarının yaklaşık 5 cm inferior ve medialine (eklem aralığı).','SID 100 cm, nefes tutturulur.'],
+  see:'Glenoid boşluk profilde, humerus başı ile glenoid arasındaki eklem aralığı açık görülür.'},
+ yview:{name:'Omuz skapular Y (PA oblik)',short:'Skapular Y',det:'port',
+  t:{face:'PA',rot:52,arm:0,tube:0,cx:0,cy:0,sid:100},tol:{rot:8,arm:30,tube:5,c:2.5},
+  steps:['Hasta yüzü dedektöre (PA).','Etkilenen omuz dedektöre gelecek şekilde 45–60° anterior oblik çevir (sağ omuz için RAO). Skapula gövdesi ışına paralel olur.','Kol yanda, nötral; zorlanmaz (travma hastası olabilir).','Merkez ışın dik, skapulohumeral ekleme (akromionun yaklaşık 5–6 cm altı).','SID 100 cm, nefes tutturulur.'],
+  see:'Skapula "Y" harfi gibi görünür: gövde Y\'nin sapı, akromion ve korakoid kolları. Çıkık yoksa humerus başı Y\'nin ortasına biner.'},
+};
+// Bölge → alt bölge → çekim. live: hazır çekim id'leri; p: yakında; pre: premium
+const REG={
+ head:{n:'Kafa',en:'Head',subs:[{n:'Kafatası',p:['Kafatası PA (Caldwell)','Kafatası lateral','Towne (AP aksiyel)']},{n:'Paranazal sinüsler',p:['Waters (oksipitomental)','Caldwell','Sinüs lateral']},{n:'Yüz kemikleri',p:['Waters','Nazal kemik lateral']}]},
+ neck:{n:'Boyun',en:'Neck',subs:[{n:'Servikal vertebra',p:['Servikal AP','Servikal lateral','Servikal oblik','Ağız açık odontoid (AP)']},{n:'Boyun yumuşak doku',p:['Boyun lateral (yumuşak doku)']}]},
+ shoulder:{n:'Omuz',en:'Shoulder',subs:[{n:'Omuz',live:['apExt','apInt','grashey','yview'],pre:['Omuz aksiller (inferosuperior)']},{n:'Klavikula',p:['Klavikula AP','Klavikula AP aksiyel']},{n:'Akromiyoklaviküler eklem',p:['AC eklem bilateral AP']},{n:'Skapula',p:['Skapula AP','Skapula lateral']}]},
+ chest:{n:'Toraks',en:'Chest',subs:[{n:'Akciğer',p:['Akciğer PA','Akciğer AP','Akciğer lateral','Lateral dekübitus']},{n:'Kaburgalar',p:['Kaburga AP/PA','Kaburga oblik']},{n:'Sternum',p:['Sternum RAO oblik','Sternum lateral']},{n:'Torakal vertebra',p:['Torakal AP','Torakal lateral']},{n:'Skolyoz',p:['Skolyoz PA (tüm vertebra)','Skolyoz lateral','Bending (eğilme) grafileri']}]},
+ arm:{n:'Kol',en:'Arm',subs:[{n:'Humerus',p:['Humerus AP','Humerus lateral']}]},
+ elbow:{n:'Dirsek ve ön kol',en:'Elbow & forearm',subs:[{n:'Dirsek',p:['Dirsek AP','Dirsek lateral','Dirsek oblik']},{n:'Ön kol',p:['Ön kol AP','Ön kol lateral']}]},
+ hand:{n:'El ve el bileği',en:'Hand & wrist',subs:[{n:'El',p:['El PA','El oblik','El lateral']},{n:'El bileği',p:['El bileği PA','El bileği lateral','Skafoid (ulnar deviasyon)']},{n:'Parmaklar',p:['Parmak PA','Parmak lateral','Başparmak AP']}]},
+ abd:{n:'Batın',en:'Abdomen',subs:[{n:'Batın',p:['Batın AP supin','Ayakta direkt batın']},{n:'Lomber vertebra',p:['Lomber AP','Lomber lateral','Lomber oblik']},{n:'Sakrum ve koksiks',p:['Sakrum AP','Sakrum lateral']}]},
+ pelvis:{n:'Pelvis ve kalça',en:'Pelvis & hip',subs:[{n:'Pelvis',p:['Pelvis AP']},{n:'Kalça',p:['Kalça AP','Kalça lateral (kurbağa bacağı)']}]},
+ thigh:{n:'Uyluk',en:'Thigh',subs:[{n:'Femur',p:['Femur AP','Femur lateral']}]},
+ knee:{n:'Diz',en:'Knee',subs:[{n:'Diz',p:['Diz AP','Diz lateral','Diz tünel (interkondiler)']},{n:'Patella',p:['Patella aksiyel (Merchant)','Patella lateral']},{n:'Alt ekstremite aks',p:['Ortoröntgenogram (ayakta tüm bacak AP)']}]},
+ leg:{n:'Bacak',en:'Lower leg',subs:[{n:'Tibia-fibula',p:['Tibia-fibula AP','Tibia-fibula lateral']}]},
+ foot:{n:'Ayak ve ayak bileği',en:'Foot & ankle',subs:[{n:'Ayak bileği',p:['Ayak bileği AP','Ayak bileği mortise','Ayak bileği lateral']},{n:'Ayak',p:['Ayak AP (DP)','Ayak oblik','Ayak lateral']},{n:'Kalkaneus',p:['Kalkaneus aksiyel','Kalkaneus lateral']}]},
+};
+// figür üzerindeki noktalar (x,y,bölge). Ekranın solu = hastanın sağı.
+const HS=[['head',100,30],['neck',100,70],['shoulder',58,92],['shoulder',142,92],['chest',100,118],['arm',50,128],['arm',150,128],['elbow',44,168],['elbow',156,168],['hand',32,232],['hand',168,232],['abd',100,172],['pelvis',100,210],['thigh',80,262],['thigh',120,262],['knee',80,310],['knee',120,310],['leg',79,356],['leg',121,356],['foot',78,412],['foot',122,412]];
+
+/* ---------- STATE ---------- */
+let cur='apExt', mode='practice', view='home', setup=ld('setup','erect'), ghost=false;
+const ANAT={face:'AP',rot:0,arm:45,tube:0,cx:0,cy:0,sid:100};
+const P={...ANAT,det:'land'};
+const prog=ld('prog',{});
+
+/* ---------- NAV ---------- */
+const views={home:'#vHome',exam:'#vExam',quiz:'#vQuiz',prog:'#vProg',prem:'#vPrem',set:'#vSet',about:'#vAbout',soon:'#vSoon',legal:'#vLegal'};
+const titles={home:'Pozisyon Atölyesi',quiz:'Quiz',prog:'İlerleme',prem:'Premium',set:'Ayarlar',about:'Hakkında',soon:'Yakında',legal:'Gizlilik ve koşullar'};
+function go(v){
+ view=v; for(const k in views) $(views[k]).hidden=k!==v;
+ $('#backBtn').hidden=v==='home'; $('#menuBtn').hidden=v!=='home';
+ $('#ttl').textContent=v==='exam'?PROJ[cur].name:titles[v];
+ drawer(false); sheet(false); window.scrollTo(0,0);
+ if(v==='exam') openExam(); if(v==='quiz') startQuiz(); if(v==='prog') renderProg(); if(v==='home') drawFig();
+}
+function drawer(on){$('#drawer').classList.toggle('on',on);$('#scrim').classList.toggle('on',on)}
+function sheet(on){$('#sheet').classList.toggle('on',on);$('#scrim').classList.toggle('on',on)}
+$('#menuBtn').onclick=()=>drawer(true);
+$('#backBtn').onclick=()=>go('home');
+$('#scrim').onclick=()=>{drawer(false);sheet(false)};
+$$('#drawer [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$$('[data-go2]').forEach(b=>b.onclick=()=>go(b.dataset.go2));
+/* yakında çekimler: yer tutucu sayfa + yerel istek listesi */
+let soonName='';const wish=ld('wish',[]);
+function soonBtn(){const on=wish.includes(soonName);$('#soonVote').textContent=on?'İstek listemden çıkar':'Bu çekimi istiyorum';$('#soonMsg').textContent=on?'İstek listende (İlerleme sayfasında görünür).':''}
+function openSoon(name,reg){soonName=name;go('soon');$('#soonT').textContent=name;$('#soonReg').textContent='Bölge: '+reg;soonBtn()}
+$('#soonVote').onclick=()=>{const i=wish.indexOf(soonName);if(i<0)wish.push(soonName);else wish.splice(i,1);sv('wish',wish);soonBtn()};
+
+/* ---------- HOME: 2D figür ---------- */
+// sağ yarı dış hattı (ekranın solu = hastanın sağı), 8 baş oranı, anatomik duruş
+const HALF=[[100,10],[92,11.5],[85.5,16],[82,24],[81.2,33],[81.6,40],[79.6,42],[79,47.5],[80.6,52.5],[83,54],[85.5,61],[88.6,67],[88.8,76],[81,81.5],[69,85.5],[58.5,89],[52,94.5],[48.6,103],[47.4,114],[46,128],[44.6,142],[43,156],[40.8,171],[38,186],[35.4,199],[33.6,208],[31.6,213],[28.8,218.5],[26.6,224],[26.2,228.5],[28.2,229],[30.6,225.5],[31.2,234],[31.6,244],[33,252],[35.4,256],[38.2,255],[40.2,249],[41.4,239],[41.8,226],[41.6,214],[42.8,200],[45.2,184],[47.6,168],[49.6,156],[52.2,140],[55,124],[58.4,112],[61.6,106],[62.4,118],[63,134],[65.6,152],[66.2,166],[63.6,182],[61,198],[60.6,218],[62.4,244],[65.2,270],[68,292],[68.4,307],[67.4,322],[69.2,342],[72.8,370],[75,396],[74.4,407],[70.8,416],[69.4,425],[74,430],[90,430],[93,425],[92.2,414],[90.4,404],[92,380],[94,352],[95.4,330],[95.4,314],[96.2,298],[97.2,272],[98.6,246],[100,228]];
+function sexScale(y){if(SEX!=='f')return 1;const k=[[0,1],[62,1],[86,.9],[112,.92],[150,.88],[166,.87],[196,1.04],[226,1.07],[272,1],[440,1]];
+ for(let i=1;i<k.length;i++)if(y<=k[i][0]){const [y0,a]=k[i-1],[y1,b]=k[i];return a+(b-a)*(y-y0)/(y1-y0)}return 1}
+function shape(){const h=HALF.map(([x,y])=>[100+(x-100)*sexScale(y),y]);const m=h.slice(1,-1).reverse().map(([x,y])=>[200-x,y]);return h.concat(m)}
+function smooth(pts){let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;const n=pts.length;
+ for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+  const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+  d+=`C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}return d+'Z'}
+const X2=(x,y)=>+(100+(x-100)*sexScale(y)).toFixed(1);
+function both(fn){return fn((x,y)=>X2(x,y))+fn((x,y)=>+(200-X2(x,y)).toFixed(1))}
+function details(){const f=SEX==='f';
+ let d=both(x=>`M${x(90,84)},84 Q${x(76,86)},88 ${x(63,90)},91 `);
+ d+=f?both(x=>`M${x(76,124)},124 Q${x(86,140)},138 ${x(96,128)},130 `):both(x=>`M${x(72,118)},116 Q${x(84,126)},127 ${x(96,121)},122 `);
+ d+='M100,96 V150 M99,166 a1.3,1.3 0 1 0 2,0 ';
+ d+=both(x=>`M${x(66,184)},184 Q${x(82,206)},214 ${x(97.5,226)},226 `);
+ d+=both(x=>`M${x(75,300)},300 Q${(x(75,300)+x(87,300))/2},294 ${x(87,300)},300 `);
+ d+=both(x=>`M${x(45.5,156)},155 q2.4,2.6 5,1.4 `);
+ d+=both(x=>`M${x(33.6,240)},240 L${x(34.2,252)},252 M${x(36.4,241)},241 L${x(36.8,254)},254 M${x(39,240)},240 L${x(39.2,251)},251 `);
+ d+='M93.5,35 q3,-1.6 6,0 M100.5,35 q3,-1.6 6,0 M100,39 v8 q-2,1 -3,0 M95,55 q5,2.4 10,0';
+ return `<path class="det" d="${d}"/>`}
+function skeleton(){const B=(d,w)=>`<path d="${d}" stroke-width="${w}"/>`;let s='';
+ s+=`<ellipse cx="100" cy="34" rx="16.5" ry="20"/>`+B('M86,44 Q88,62 100,64 Q112,62 114,44',3);
+ s+=`<path d="M100,66 V214" stroke-width="5.5" stroke-dasharray="3.2 1.6"/>`;
+ s+=both(x=>B(`M${x(97,88)},88 Q${x(80,86)},89 ${x(62,92)},92`,3.2));
+ s+=both(x=>`<circle cx="${x(57,96)}" cy="96" r="5"/>`);
+ s+=both(x=>B(`M${x(56,100)},100 L${x(46,156)},156`,4.6));
+ s+=both(x=>B(`M${x(44,160)},160 L${x(33,209)},209`,3)+B(`M${x(48,160)},160 L${x(40,210)},210`,3));
+ s+=both(x=>B(`M${x(31,214)},214 L${x(32,247)},247 M${x(35,215)},215 L${x(36,252)},252 M${x(38.5,215)},215 L${x(39,250)},250 M${x(30,216)},216 L${x(27,227)},227`,1.6));
+ for(let i=0;i<9;i++){const y=96+i*7.4,w=24+Math.min(i,4)*3.2-Math.max(0,i-6)*2;s+=both(x=>B(`M${x(99,y)},${y} Q${x(100-w,y+2)},${y+3} ${x(100-w*.85,y+10)},${y+12}`,1.8))}
+ s+=B('M100,92 V136',4);
+ s+=both(x=>B(`M${x(98,206)},206 Q${x(76,204)},190 ${x(70,184)},184 Q${x(66,198)},200 ${x(80,214)},214 Q${x(92,218)},222 ${x(98,216)},216`,3.2));
+ s+=both(x=>`<circle cx="${x(80,212)}" cy="212" r="4.6"/>`+B(`M${x(80,215)},215 L${x(83,296)},296`,5.4)+`<circle cx="${x(82,304)}" cy="304" r="4"/>`);
+ s+=both(x=>B(`M${x(83,310)},310 L${x(84,402)},402`,4.4)+B(`M${x(76,314)},314 L${x(78,400)},400`,2.4)+B(`M${x(84,406)},406 L${x(83,426)},426 M${x(78,406)},406 L${x(73,424)},424`,2.6));
+ return `<g class="bones">${s}</g>`}
+// Profesyonel çizimler: vücut Goran_tek-en (CC BY-SA 4.0), iskelet LadyofHats/Häggström (kamu malı)
+const FIG={
+ m:{src:'fig/body_m.png',w:402.94,h:946.13,sk:[1.16,1.169,203,5],j:{"shR":[108,188],"elR":[95,328],"wrR":[64,437],"tipR":[35,533],"hipR":[143.8,435.2],"knR":[146,668],"anR":[126,855],"toeR":[125.5,931.0],"shL":[298,188],"elL":[311,328],"wrL":[338,437],"tipL":[368,535],"hipL":[260.4,435.8],"knL":[258,668],"anL":[277,855],"toeL":[279.0,931.0]},skel:'fig/skel_m.png',side:[118,288,62],
+  hs:{head:[[203,24]],neck:[[203,145]],shoulder:[[104,196],[300,196]],chest:[[203,251]],arm:[[97,270],[311,270]],elbow:[[85,328],[323,328]],abd:[[203,357]],hand:[[43,473],[359,473]],pelvis:[[203,434]],thigh:[[159,560],[253,560]],knee:[[145,666],[261,666]],leg:[[135,763],[270,763]],foot:[[130,898],[275,898]]}},
+ f:{src:'fig/body_f.png',w:446.26,h:945.5,sk:[0.91,1.169,227,5],j:{"shR":[146,190],"elR":[120,328],"wrR":[66,448],"tipR":[31,534],"hipR":[180.6,435.2],"knR":[176,668],"anR":[180,858],"toeR":[178.5,929.5],"shL":[309,190],"elL":[335,328],"wrL":[381,448],"tipL":[416,530],"hipL":[272.0,435.8],"knL":[262,668],"anL":[253,858],"toeL":[265.5,930.5]},skel:'fig/skel_f.png',side:[150,306,62],
+  hs:{head:[[227,24]],neck:[[227,145]],shoulder:[[139,192],[316,192]],chest:[[227,256]],arm:[[126,280],[329,280]],elbow:[[107,333],[348,333]],abd:[[227,367]],hand:[[40,487],[411,487]],pelvis:[[227,444]],thigh:[[175,569],[271,569]],knee:[[178,666],[266,666]],leg:[[175,762],[266,762]],foot:[[179,897],[257,897]]}}};
+// iskelet: fig/skel_<cins>.png, vücut çizimine eklem ve parmak noktalarıyla bükülerek hazırlanmış (Häggström/LadyofHats, kamu malı)
+function limbSpots(F){const J=F.j,m=(p,q,t=.5)=>[Math.round(p[0]+(q[0]-p[0])*t),Math.round(p[1]+(q[1]-p[1])*t)],hs={...F.hs};
+ const sd=['R','L'];hs.shoulder=sd.map(s=>J['sh'+s]);hs.arm=sd.map(s=>m(J['sh'+s],J['el'+s]));hs.elbow=sd.map(s=>J['el'+s]);hs.hand=sd.map(s=>m(J['wr'+s],J['tip'+s],.45));
+ hs.thigh=sd.map(s=>m(J['hip'+s],J['kn'+s]));hs.knee=sd.map(s=>J['kn'+s]);hs.leg=sd.map(s=>m(J['kn'+s],J['an'+s]));hs.foot=sd.map(s=>m(J['an'+s],J['toe'+s],.4));return hs}
+function drawFig(){
+ const F=FIG[SEX],R=LANG==='en'?'R':'Sağ',Lf=LANG==='en'?'L':'Sol';
+ const [sx,sy,cx,top]=F.sk;
+ const spots=Object.entries(limbSpots(F)).flatMap(([k,pts])=>pts.map(([x,y])=>{const live=REG[k].subs.some(s=>s.live);
+  return `<g class="hs${live?' live':''}" data-r="${k}" tabindex="0" role="button" aria-label="${regName(k)}">${live?`<circle class="pulse" cx="${x}" cy="${y}" r="12"/>`:''}<circle class="dot" cx="${x}" cy="${y}" r="${live?12:9}"/><circle cx="${x}" cy="${y}" r="26" fill="transparent"/></g>`})).join('');
+ $('#fig').setAttribute('viewBox',`0 0 ${F.w} ${F.h}`);$('#fig').setAttribute('class','v-'+LOOK);
+ $('#fig').innerHTML=`<image class="body" href="${F.src}" x="0" y="0" width="${F.w}" height="${F.h}"/>
+ <image class="skel" href="${F.skel}" x="0" y="0" width="${F.w}" height="${F.h}"/>
+ <text class="side" x="${F.side[0]}" y="${F.side[2]}" text-anchor="end">${R}</text><text class="side" x="${F.side[1]}" y="${F.side[2]}">${Lf}</text>${spots}`;
+ $$('#fig .hs').forEach(g=>{g.onclick=()=>openRegion(g.dataset.r);g.onkeydown=e=>{if(e.key==='Enter')openRegion(g.dataset.r)}});
+ $$('#segSex button,#segSex2 button').forEach(b=>b.classList.toggle('on',b.dataset.v===SEX));
+ $$('#segLook button,#segLook3 button').forEach(b=>b.classList.toggle('on',b.dataset.v===LOOK));
+}
+const regName=k=>LANG==='en'?REG[k].en:REG[k].n;
+const lockSvg='<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const chev='<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+let shReg=null;
+function openRegion(k){shReg=k;const r=REG[k];
+ if(r.subs.length===1)return openSub(k,0,false);
+ $('#shT').textContent=regName(k);$('#shBack').hidden=true;
+ $('#shL').innerHTML=r.subs.map((s,i)=>`<button class="pj" data-i="${i}"><span class="n">${s.n}<small>${s.live?s.live.length+' çekim hazır':s.p.length+' çekim · yakında'}</small></span>${chev}</button>`).join('');
+ $$('#shL [data-i]').forEach(b=>b.onclick=()=>openSub(k,+b.dataset.i,true));sheet(true);
+}
+function openSub(k,i,back){const s=REG[k].subs[i];
+ $('#shT').textContent=s.n+(s.live?' (sağ)':'');$('#shBack').hidden=!back;
+ let h='';
+ if(s.live)h=s.live.map(id=>{const b=prog[id],p=PROJ[id];return `<button class="pj" data-p="${id}"><span class="n">${p.name.replace(/^Omuz /,'')}<small>${b?'En iyi pratik puanı: '+b.best+'%':'Henüz denenmedi'}</small></span><span class="tag free">ücretsiz</span></button>`}).join('');
+ if(s.pre)h+=s.pre.map(n=>`<button class="pj" data-lock="1">${lockSvg}<span class="n">${n}<small>Premium ile açılacak</small></span><span class="tag pre">premium</span></button>`).join('');
+ if(s.p)h+=s.p.map(n=>`<button class="pj" data-soon="1"><span class="n">${n}<small>Hazırlanıyor</small></span><span class="tag soon">yakında</span></button>`).join('');
+ $('#shL').innerHTML=h;
+ $$('#shL [data-p]').forEach(b=>b.onclick=()=>{cur=b.dataset.p;mode='practice';go('exam')});
+ $$('#shL [data-lock]').forEach(b=>b.onclick=()=>go('prem'));
+ $$('#shL [data-soon]').forEach(b=>b.onclick=()=>openSoon(b.querySelector('.n').firstChild.textContent,regName(k)+' › '+s.n));
+ sheet(true);
+}
+$('#shBack').onclick=()=>openRegion(shReg);
+function setSex(v){SEX=v;sv('sex',v);drawFig();tgtKey='';if(S3)S3.rebuild();if(view==='exam'){loadCT();Object.assign(P,ANAT,{det:PROJ[cur].det});sync(false)}}
+$$('#segSex button,#segSex2 button').forEach(b=>b.onclick=()=>setSex(b.dataset.v));
+
+/* ---------- GEOMETRİ ---------- */
+// Hasta koordinatı (cm): orijin sağ humerus başı merkezi; +x hastanın solu (medial), +y süperior, +z anterior.
+const G0=[2.209,0,-1.719],UU=[-0.789,0,0.614],NN=[0.614,0,0.789];
+const L2W=(s,t,w)=>[G0[0]+s*UU[0]+w*NN[0],G0[1]+t,G0[2]+s*UU[2]+w*NN[2]];
+const OUT=(()=>{const a=[];for(let i=0;i<48;i++){const th=i/48*2*Math.PI;a.push([17+15.5*Math.cos(th),1+10.5*Math.sin(th)],[-0.5+5.2*Math.cos(th),-0.5+5.6*Math.sin(th)],[-2+4.6*Math.cos(th),0.5+4.6*Math.sin(th)])}return a})();
+function geom(p){
+ const beta=(p.face==='AP'?-p.rot:180+p.rot)*D2R, cb=Math.cos(beta), sb=Math.sin(beta);
+ const C=[p.cx,p.cy,0];
+ let mn=1e9; for(const [x,z] of OUT){const v=-sb*(x-C[0])+cb*(z-C[2]); if(v<mn)mn=v}
+ const depth=1-mn, a=p.tube*D2R;
+ const T=[0,0,depth], Dc=[0,depth*Math.tan(a),0], dcr=[0,Math.sin(a),-Math.cos(a)];
+ const S=[Dc[0]-dcr[0]*p.sid,Dc[1]-dcr[1]*p.sid,Dc[2]-dcr[2]*p.sid];
+ const [W,H]=p.det==='land'?[30,24]:[24,30];
+ return {beta,cb,sb,C,T,Dc,S,W,H,mirror:p.face==='PA',depth};
+}
+function toPat(g,v,pt){let x=v[0],y=v[1],z=v[2];if(pt){x-=g.T[0];y-=g.T[1];z-=g.T[2]}
+ let px=g.cb*x-g.sb*z,pz=g.sb*x+g.cb*z; if(pt){px+=g.C[0];y+=g.C[1];pz+=g.C[2]} return [px,y,pz]}
+function tub(arm){const tg=(45-arm)*D2R,tl=tg+75*D2R;return [-Math.cos(tg),Math.sin(tg),-Math.cos(tl),Math.sin(tl)]}
+
+/* ---------- DRR ---------- */
+const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes;uniform vec3 uS,uP0,uDu,uDv;uniform float uSteps,uMir;uniform vec4 uTub;
+const vec3 G=vec3(2.209,0.,-1.719),U=vec3(-0.789,0.,0.614),N=vec3(0.614,0.,0.789);
+const vec3 BMIN=vec3(-9.,-36.,-10.5),BMAX=vec3(34.,21.,12.5);
+float hsh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float cap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-r;}
+float el(vec3 p,vec3 c,vec3 r){vec3 q=(p-c)/r;return dot(q,q);}
+float cr(vec2 a,vec2 b,vec2 p){vec2 e=b-a,q=p-a;return e.x*q.y-e.y*q.x;}
+float mu(vec3 p){
+ vec2 tq=vec2((p.x-17.)/15.5,(p.z-1.)/10.5);
+ bool s=(p.y<3.-6.*tq.x*tq.x&&dot(tq,tq)<1.);
+ s=s||el(p,vec3(-.5,-.5,-.5),vec3(5.2,5.6,5.6))<1.;
+ s=s||el(p,vec3(8.,2.,-1.5),vec3(10.,4.5,7.))<1.;
+ vec2 nq=vec2(p.x-17.,p.z+1.);s=s||(p.y>0.&&dot(nq,nq)<36.);
+ s=s||cap(p,vec3(-1.,-1.,0.),vec3(-2.5,-36.,.5),4.6)<0.;
+ if(!s)return 0.;
+ float m=.19;
+ if(el(p,vec3(10.5,-15.,1.),vec3(6.8,13.5,7.))<1.||el(p,vec3(23.5,-15.,1.),vec3(6.8,13.5,7.))<1.)m=.045;
+ float b=0.;
+ float dh=length(p);if(dh<2.4)b=dh>1.95?.62:.30;
+ if(length(p-vec3(uTub.x*1.9,.6,uTub.y*1.9))<1.15)b=max(b,.36);
+ if(length(p-vec3(uTub.z*1.8,.1,uTub.w*1.8))<.8)b=max(b,.36);
+ float ds=cap(p,vec3(-.6,-1.6,0.),vec3(-1.6,-36.,.3),1.15);if(ds<0.)b=max(b,ds>-.38?.62:.2);
+ vec3 q=p-G;vec3 L=vec3(dot(q,U),q.y,dot(q,N));
+ if(el(L,vec3(-.6,0.,0.),vec3(.65,1.9,1.3))<1.)b=max(b,.5);
+ if(el(L,vec3(-1.8,-.3,0.),vec3(1.4,2.1,1.))<1.)b=max(b,.34);
+ vec2 st=L.xy;vec2 A=vec2(-1.8,1.8),B=vec2(-10.,4.),C=vec2(-8.5,-15.),D=vec2(-1.5,-2.8);
+ if(abs(L.z)<.28&&cr(A,B,st)>0.&&cr(B,C,st)>0.&&cr(C,D,st)>0.&&cr(D,A,st)>0.)b=max(b,.5);
+ if(cap(L,vec3(-1.5,-2.6,0.),vec3(-8.5,-15.,0.),.55)<0.)b=max(b,.55);
+ if(cap(L,vec3(-10.,3.2,-.3),vec3(-1.6,3.4,-2.2),.55)<0.)b=max(b,.5);
+ if(cap(L,vec3(-1.6,3.4,-2.2),vec3(3.5,3.6,.2),.7)<0.)b=max(b,.5);
+ if(cap(L,vec3(-1.6,1.8,.4),vec3(-1.2,2.6,2.6),.55)<0.||cap(L,vec3(-1.2,2.6,2.6),vec3(.3,1.6,3.2),.5)<0.)b=max(b,.5);
+ if(cap(p,vec3(14.5,1.5,7.5),vec3(7.,3.,6.),.85)<0.||cap(p,vec3(7.,3.,6.),vec3(1.2,3.8,-.6),.8)<0.)b=max(b,.5);
+ vec2 rq=vec2((p.x-17.)/13.5,(p.z-1.)/8.);float rr=length(rq);
+ if(rr>.6&&rr<1.15&&p.y<1.&&rq.y/rr<.85){
+  for(int k=0;k<10;k++){float fk=float(k);float sc=k==0?.75:(k==1?.9:1.);
+   float yk=-2.5-3.6*fk-2.5*rq.y/rr;float dr=(rr-sc)*10.5,dy=p.y-yk;float d2=dr*dr+dy*dy;
+   if(d2<.36){b=max(b,d2>.1?.5:.25);}}
+ }
+ vec2 sq=vec2(p.x-17.,p.z+5.5);if(dot(sq,sq)<5.3)b=max(b,mod(p.y,3.4)<.6?.2:.4);
+ if(abs(p.x-17.)<1.6&&abs(p.z-8.6)<.6&&p.y<-3.&&p.y>-22.)b=max(b,.35);
+ return b>0.?b:m;
+}
+void main(){
+ vec2 uv=gl_FragCoord.xy/uRes;if(uMir>.5)uv.x=1.-uv.x;
+ vec3 P=uP0+uDu*uv.x+uDv*uv.y;vec3 d=P-uS;float Lr=length(d);d/=Lr;
+ vec3 iv=1./(d+vec3(1e-6));vec3 t0=(BMIN-uS)*iv,t1=(BMAX-uS)*iv;vec3 a=min(t0,t1),c=max(t0,t1);
+ float tn=max(max(max(a.x,a.y),a.z),0.),tf=min(min(min(c.x,c.y),c.z),Lr);
+ float acc=0.;
+ if(tf>tn){float ds=(tf-tn)/uSteps;float tt=tn+ds*hsh(gl_FragCoord.xy);
+  for(int i=0;i<400;i++){if(float(i)>=uSteps)break;acc+=mu(uS+d*tt);tt+=ds;}
+  acc*=ds;}
+ float v=1.-exp(-acc*.24);
+ v=clamp((v-.16)/.74,0.,1.);v=pow(v,1.25);
+ v+=(hsh(gl_FragCoord.xy+vec2(7.1,3.3))-.5)*.035;
+ gl_FragColor=vec4(vec3(v),1.);
+}`;
+const DRR=(()=>{
+ const c=document.createElement('canvas');
+ const gl=c.getContext('webgl',{preserveDrawingBuffer:true,antialias:false});
+ if(!gl)return null;
+ const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+ const pr=gl.createProgram();
+ gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+ gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+ const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+ const U={};['uRes','uS','uP0','uDu','uDv','uSteps','uMir','uTub'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+ return {render(p,q,fast){
+  const g=geom(p),k=QUAL[q],mx=Math.max(g.W,g.H);
+  const w=Math.round(k.n*g.W/mx),h=Math.round(k.n*g.H/mx);
+  c.width=w;c.height=h;gl.viewport(0,0,w,h);
+  gl.uniform2f(U.uRes,w,h);
+  gl.uniform3fv(U.uS,toPat(g,g.S,1));
+  gl.uniform3fv(U.uP0,toPat(g,[g.Dc[0]-g.W/2,g.Dc[1]-g.H/2,0],1));
+  gl.uniform3fv(U.uDu,toPat(g,[g.W,0,0],0));gl.uniform3fv(U.uDv,toPat(g,[0,g.H,0],0));
+  gl.uniform1f(U.uSteps,Math.round(k.s*(fast?.6:1)));gl.uniform1f(U.uMir,g.mirror?1:0);
+  gl.uniform4fv(U.uTub,tub(p.arm));
+  gl.drawArrays(gl.TRIANGLES,0,3);return c;}};
+})();
+
+
+
+/* ---------- GERÇEK BT (TotalSegmentator, CC BY 4.0) ---------- */
+const SUBJ={m:{id:'s1029',label:'Erkek, 68',scap:41.0,cor:[3.70,0.19,1.85],ax0:[0.15,0,0.16],axd:[-0.221,-0.972,0.082]},f:{id:'s0970',label:'Kadın, 50',scap:46.4,cor:[3.73,0.41,1.69],ax0:[0.32,0,0.85],axd:[-0.222,-0.975,0.031]}};
+const CTFS=`#version 300 es
+precision highp float;precision highp sampler3D;
+uniform sampler3D uVol;uniform vec2 uRes;uniform vec3 uS,uP0,uDu,uDv,uBmin,uBsz;uniform float uSteps,uMir,uRot;uniform vec3 uAx0,uAxD;
+out vec4 o;
+float hsh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+bool inHum(vec3 p){vec3 q=p-uAx0;float t=dot(q,uAxD);float d=length(q-uAxD*t);return length(p)<2.65||(d<3.2&&t>1.6&&p.x<1.2);}
+vec3 rotA(vec3 p,float a){vec3 q=p-uAx0;float t=dot(q,uAxD);vec3 r=q-uAxD*t;vec3 b1=normalize(cross(uAxD,vec3(0.,0.,1.)));vec3 b2=cross(uAxD,b1);
+ float x=dot(r,b1),y=dot(r,b2);float c=cos(a),s=sin(a);return uAx0+uAxD*t+b1*(c*x-s*y)+b2*(s*x+c*y);}
+float hu(vec3 p){vec3 tc=(p-uBmin)/uBsz;if(any(lessThan(tc,vec3(0.)))||any(greaterThan(tc,vec3(1.))))return -1000.;return texture(uVol,tc).r*3000.-1000.;}
+float mu(vec3 p){float h=hu(p);
+ if(abs(uRot)>1e-3&&inHum(p)){vec3 pr=rotA(p,-uRot);float hr=inHum(pr)?hu(pr):-1000.;
+  if(hr>180.)h=hr;else if(h>180.)h=45.;}
+ return h<0.?max(0.,.19*(1.+h/1000.)):.19+h*.00042;}
+void main(){
+ vec2 uv=gl_FragCoord.xy/uRes;if(uMir>.5)uv.x=1.-uv.x;
+ vec3 P=uP0+uDu*uv.x+uDv*uv.y;vec3 d=P-uS;float Lr=length(d);d/=Lr;
+ vec3 BMIN=uBmin,BMAX=uBmin+uBsz;
+ vec3 iv=1./(d+vec3(1e-6));vec3 t0=(BMIN-uS)*iv,t1=(BMAX-uS)*iv;vec3 a=min(t0,t1),c=max(t0,t1);
+ float tn=max(max(max(a.x,a.y),a.z),0.),tf=min(min(min(c.x,c.y),c.z),Lr);
+ float acc=0.;
+ if(tf>tn){float ds=(tf-tn)/uSteps;float tt=tn+ds*hsh(gl_FragCoord.xy);
+  for(int i=0;i<600;i++){if(float(i)>=uSteps)break;acc+=mu(uS+d*tt);tt+=ds;}
+  acc*=ds;}
+ float v=1.-exp(-acc*.26);
+ v=clamp((v-.2)/.72,0.,1.);v=pow(v,1.45);
+ o=vec4(vec3(v),1.);
+}`;
+const CT=(()=>{
+ const c=document.createElement('canvas');
+ const gl=c.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false});
+ if(!gl)return null;
+ const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+ let pr;try{pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,CTFS));gl.linkProgram(pr);}catch(e){console.warn(e);return null}
+ gl.useProgram(pr);
+ const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+ const PP=`#version 300 es
+precision highp float;uniform sampler2D uImg;uniform vec2 uRes;uniform float uAmt;out vec4 o;
+float hsh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float T(vec2 d){return texture(uImg,(gl_FragCoord.xy+d)/uRes).r;}
+void main(){float v=T(vec2(0.));float sm=0.,bg=0.;
+ for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 r=vec2(cos(a),sin(a));sm+=T(r*1.6);bg+=T(r*uRes.x*.025)+T(r.yx*vec2(1.,-1.)*uRes.x*.06);}
+ sm/=8.;bg/=16.;
+ float e=v+uAmt*(1.1*(v-sm)+.45*(v-bg));
+ e+=(hsh(gl_FragCoord.xy)-.5)*.02;
+ o=vec4(vec3(clamp(e,0.,1.)),1.);}`;
+ const pr2=gl.createProgram();gl.attachShader(pr2,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pr2,sh(gl.FRAGMENT_SHADER,PP));gl.bindAttribLocation(pr2,al,'a');gl.linkProgram(pr2);
+ const U2={img:gl.getUniformLocation(pr2,'uImg'),res:gl.getUniformLocation(pr2,'uRes'),amt:gl.getUniformLocation(pr2,'uAmt')};
+ const ftex=gl.createTexture(),fbo=gl.createFramebuffer();let fw=0,fh=0;
+ function fb(w,h){if(w===fw&&h===fh)return;fw=w;fh=h;gl.bindTexture(gl.TEXTURE_2D,ftex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  ['TEXTURE_MIN_FILTER','TEXTURE_MAG_FILTER'].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.LINEAR));['TEXTURE_WRAP_S','TEXTURE_WRAP_T'].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.CLAMP_TO_EDGE));
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ftex,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+ const U={};['uVol','uRes','uS','uP0','uDu','uDv','uBmin','uBsz','uSteps','uMir','uRot','uAx0','uAxD'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+ const cache={};let curId=null;
+ async function load(sx){const s=SUBJ[sx];if(cache[s.id])return cache[s.id];
+  const meta=await (await fetch(`ct/vol_${s.id}.json`)).json();
+  const res=await fetch(`ct/vol_${s.id}.png`);
+  const total=+res.headers.get('Content-Length')||0;let got=0;
+  const rd=res.body.getReader();const parts=[];
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;CT.onprog&&CT.onprog(got,total)}
+  const bmp=await createImageBitmap(new Blob(parts,{type:'image/png'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+  const cv2=document.createElement('canvas');cv2.width=bmp.width;cv2.height=bmp.height;const x2=cv2.getContext('2d',{willReadFrequently:true});x2.drawImage(bmp,0,0);
+  const px=x2.getImageData(0,0,bmp.width,bmp.height).data;
+  const [nx,ny,nz]=meta.dims,cols=meta.atlas.cols,raw=new Uint8Array(nx*ny*nz);
+  for(let z=0;z<nz;z++){const r=Math.floor(z/cols),c=z%cols;for(let y=0;y<ny;y++){let si=((r*ny+y)*bmp.width+c*nx)*4,di=(z*ny+y)*nx;for(let x=0;x<nx;x++,si+=4)raw[di+x]=px[si]}}
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_3D,tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+  gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,nx,ny,nz,0,gl.RED,gl.UNSIGNED_BYTE,raw);
+  ['TEXTURE_MIN_FILTER','TEXTURE_MAG_FILTER'].forEach(k=>gl.texParameteri(gl.TEXTURE_3D,gl[k],gl.LINEAR));
+  ['TEXTURE_WRAP_S','TEXTURE_WRAP_T','TEXTURE_WRAP_R'].forEach(k=>gl.texParameteri(gl.TEXTURE_3D,gl[k],gl.CLAMP_TO_EDGE));
+  const sp=meta.spacing_cm,o=meta.origin_cm;
+  cache[s.id]={tex,bmin:[o[0]-sp/2,o[1]-sp/2,o[2]-sp/2],bsz:[nx*sp,ny*sp,nz*sp],ax0:s.ax0||[-.3,-1,0],axd:s.axd||[-.05,-1,.02]};
+  return cache[s.id]}
+ return {load,ready(sx){return !!cache[SUBJ[sx].id]},
+  render(p,q,fast){const d=cache[SUBJ[SEX].id];const g=geom(p),k=QUAL[q],mx=Math.max(g.W,g.H);
+   const n2=[230,420,640][q];const w=Math.round(n2*g.W/mx),h=Math.round(n2*g.H/mx);if(c.width!==w||c.height!==h){c.width=w;c.height=h}gl.viewport(0,0,w,h);
+   fb(w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.useProgram(pr);
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_3D,d.tex);gl.uniform1i(U.uVol,0);
+   gl.uniform2f(U.uRes,w,h);gl.uniform3fv(U.uS,toPat(g,g.S,1));
+   gl.uniform3fv(U.uP0,toPat(g,[g.Dc[0]-g.W/2,g.Dc[1]-g.H/2,0],1));
+   gl.uniform3fv(U.uDu,toPat(g,[g.W,0,0],0));gl.uniform3fv(U.uDv,toPat(g,[0,g.H,0],0));
+   gl.uniform3fv(U.uBmin,d.bmin);gl.uniform3fv(U.uBsz,d.bsz);
+   const n=Math.hypot(...d.axd);gl.uniform3fv(U.uAx0,d.ax0);gl.uniform3fv(U.uAxD,d.axd.map(v=>v/n));
+   gl.uniform1f(U.uRot,p.arm*D2R);
+   gl.uniform1f(U.uSteps,Math.round([140,260,400][q]*(fast?.55:1)));gl.uniform1f(U.uMir,g.mirror?1:0);
+   gl.drawArrays(gl.TRIANGLES,0,3);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(pr2);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ftex);gl.uniform1i(U2.img,1);gl.uniform2f(U2.res,w,h);gl.uniform1f(U2.amt,ENH?1:0);
+   gl.drawArrays(gl.TRIANGLES,0,3);return c}};
+})();
+
+let ctMsg=null;
+async function loadCT(){if(!CT){return}const sx=SEX;if(CT.ready(sx)){if(S3)S3.loadMesh(sx);return}
+ const pi=$('#pimg');if(!ctMsg){ctMsg=document.createElement('div');ctMsg.className='load';pi.appendChild(ctMsg)}
+ ctMsg.hidden=false;ctMsg.textContent='Gerçek BT yükleniyor…';
+ CT.onprog=(g,t)=>{ctMsg.textContent=`Gerçek BT yükleniyor… ${(g/1048576).toFixed(1)}${t?' / '+(t/1048576).toFixed(1):''} MB`};
+ try{await CT.load(sx);ctMsg.hidden=true;tgtKey='';if(S3)S3.loadMesh(sx);
+  if(view==='exam'){if(mode==='guide')applyTarget();sync(false)}}
+ catch(e){console.warn(e);ctMsg.textContent='BT yüklenemedi, temsili fantom gösteriliyor.';setTimeout(()=>ctMsg.hidden=true,2500);sync(false)}}
+
+/* ---------- görüntü çizimi (yakınlaştırma + kaydırma) ---------- */
+const IZ={z:1,x:0,y:0};
+function paintImg(cv,p,q,fast,opt={}){
+ const box=cv.parentElement.getBoundingClientRect();const g=geom(p);
+ const dpr=Math.min(devicePixelRatio||1,2);
+ let w=box.width,h=w*g.H/g.W; if(opt.fitH&&h>box.height){h=box.height;w=h*g.W/g.H}
+ cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';
+ const x=cv.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);
+ if(!DRR){x.fillStyle='#9aa6b2';x.font=`${14*dpr}px sans-serif`;x.fillText(T('Bu cihaz WebGL desteklemiyor.'),10*dpr,24*dpr);return}
+ const useCT=CT&&CT.ready(SEX),src=useCT?CT.render(p,q,fast):DRR.render(p,q,fast),z=opt.zoom?IZ:{z:1,x:0,y:0};
+ const sw=src.width/z.z,sh=src.height/z.z;
+ z.x=Math.max(-(src.width-sw)/2,Math.min((src.width-sw)/2,z.x));z.y=Math.max(-(src.height-sh)/2,Math.min((src.height-sh)/2,z.y));
+ const sx=(src.width-sw)/2+z.x,sy=(src.height-sh)/2+z.y;
+ x.imageSmoothingEnabled=true;x.drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height);
+ if(opt.ghost){x.globalAlpha=.38;x.globalCompositeOperation='screen';x.drawImage(opt.ghost,sx,sy,sw,sh,0,0,cv.width,cv.height);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+ const f=Math.max(11,Math.min(13,w/28))*dpr;x.font=`500 ${f}px "IBM Plex Mono",monospace`;
+ const mk=LANG==='en'?'R':'R';
+ x.fillStyle='#fff';x.fillRect(8*dpr,8*dpr,f*1.6,f*1.6);x.fillStyle='#000';x.textAlign='center';x.textBaseline='middle';x.fillText(mk,8*dpr+f*.8,8*dpr+f*.85);
+ x.fillStyle='rgba(220,230,240,.85)';x.textBaseline='alphabetic';x.textAlign='right';
+ x.fillText(T(opt.label||''),cv.width-8*dpr,8*dpr+f);x.fillText(T(useCT?'gerçek BT · '+SUBJ[SEX].label:'temsili fantom'),cv.width-8*dpr,8*dpr+f*2.3);
+ x.textAlign='left';x.fillText(T(`SID ${p.sid} cm · Tüp ${p.tube>0?'+':''}${p.tube}°${z.z>1?' · '+z.z.toFixed(1)+'x':''}`),8*dpr,cv.height-8*dpr);
+}
+
+/* ---------- EXAM UI ---------- */
+const SL=[
+ {k:'rot',l:'Hasta rotasyonu',min:-30,max:75,st:1,f:v=>v===0?'0° (düz)':v>0?`${v}° etkilenen taraf dedektöre (${P.face==='AP'?'RPO':'RAO'})`:`${-v}° ters yöne (${P.face==='AP'?'LPO':'LAO'})`},
+ {k:'arm',l:'Kol rotasyonu',min:-60,max:60,st:1,f:v=>Math.abs(v)<=10?`nötr (${v}°)`:v>0?`dış ${v}°${v>=40?' (anatomik)':''}`:`iç ${-v}°`},
+ {k:'tube',l:'Tüp açısı',min:-30,max:30,st:1,f:v=>v===0?'dik (0°)':v>0?`${v}° kranial`:`${-v}° kaudal`},
+ {k:'cx',l:'Merkez ışın: yatay',min:-10,max:10,st:.5,f:v=>v===0?'humerus başında':v>0?`${v} cm medial`:`${-v} cm lateral`},
+ {k:'cy',l:'Merkez ışın: dikey',min:-10,max:10,st:.5,f:v=>v===0?'humerus başı hizası':v>0?`${v} cm süperior`:`${-v} cm inferior`},
+ {k:'sid',l:'SID (odak–dedektör mesafesi)',min:90,max:200,st:5,f:v=>`${v} cm`},
+];
+$('#sliders').innerHTML=SL.map(s=>`<div class="sl"><label for="s_${s.k}">${s.l}</label><output id="o_${s.k}" class="mono"></output><input type="range" id="s_${s.k}" min="${s.min}" max="${s.max}" step="${s.st}"></div>`).join('');
+SL.forEach(s=>{const el=$('#s_'+s.k);el.oninput=()=>{P[s.k]=+el.value;sync(true)};el.onchange=()=>{P[s.k]=+el.value;sync(false)};});
+$$('#segSetup button').forEach(b=>b.onclick=()=>{setup=b.dataset.v;sv('setup',setup);S3&&S3.camReset();sync(false)});
+$$('#segFace button').forEach(b=>b.onclick=()=>{P.face=b.dataset.v;sync(false)});
+$$('#segDet button').forEach(b=>b.onclick=()=>{P.det=b.dataset.v;tgtKey='';sync(false)});
+$$('#segMode button').forEach(b=>b.onclick=()=>setMode(b.dataset.v,true));
+function syncUI(){
+ SL.forEach(s=>{$('#s_'+s.k).value=P[s.k];$('#o_'+s.k).textContent=s.f(P[s.k])});
+ $$('#segSetup button').forEach(b=>b.classList.toggle('on',b.dataset.v===setup));
+ $$('#segFace button').forEach(b=>b.classList.toggle('on',b.dataset.v===P.face));
+ $$('#segDet button').forEach(b=>b.classList.toggle('on',b.dataset.v===P.det));
+ $$('#segMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===mode));
+ $$('#segLook3 button').forEach(b=>b.classList.toggle('on',b.dataset.v===LOOK));$('#tGhost').classList.toggle('on',ghost);
+}
+let raf=0,fastNext=false;
+function sync(fast){syncUI();fastNext=fast;if(!raf)raf=requestAnimationFrame(()=>{raf=0;redraw(fastNext)})}
+let tgtKey='',tgtC=document.createElement('canvas');
+function target(){return {...tgt(cur),det:P.det}}
+function tgt(id){const t={...PROJ[id].t};if(CT&&CT.ready(SEX)){const S=SUBJ[SEX];
+ if(id==='grashey')t.rot=Math.round(S.scap);if(id==='yview')t.rot=Math.round(90-S.scap);
+ if(id==='apExt'||id==='apInt'){t.cx=+S.cor[0].toFixed(1);t.cy=+(S.cor[1]-2.5).toFixed(1)}}return t}
+function redraw(fast){
+ if(view!=='exam')return;
+ let gh=null;
+ if(ghost&&DRR){const t=target(),k=JSON.stringify([t,Q,SEX,CT&&CT.ready(SEX)]);if(k!==tgtKey){const c=(CT&&CT.ready(SEX))?CT.render(t,Q,false):DRR.render(t,Q,false);tgtC.width=c.width;tgtC.height=c.height;tgtC.getContext('2d').drawImage(c,0,0);tgtKey=k}gh=tgtC}
+ paintImg($('#cimg'),P,Q,fast,{ghost:gh,label:PROJ[cur].short,fitH:true,zoom:true});$('#cimg').classList.toggle('zoomed',IZ.z>1);
+ if(S3)S3.update();
+}
+$$('#segLook button,#segLook3 button').forEach(b=>b.onclick=()=>{LOOK=b.dataset.v;sv('look',LOOK);drawFig();sync(false)});
+$('#tGhost').onclick=()=>{ghost=!ghost;sync(false)};
+$('#tCam').onclick=()=>S3&&S3.camNext();
+$('#tAnat').onclick=()=>{Object.assign(P,ANAT);S3&&S3.select(null);sync(false)};
+$('#z3p').onclick=()=>S3&&S3.zoom(.7);$('#z3m').onclick=()=>S3&&S3.zoom(1.4);
+$('#zip').onclick=()=>{IZ.z=Math.min(4,IZ.z*1.4);sync(false)};$('#zim').onclick=()=>{IZ.z=Math.max(1,IZ.z/1.4);if(IZ.z<1.05){IZ.z=1;IZ.x=IZ.y=0}sync(false)};
+{const cv=$('#cimg');let last=null;
+ cv.addEventListener('pointerdown',e=>{if(IZ.z>1){last=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)}});
+ cv.addEventListener('pointermove',e=>{if(!last)return;const k=(QUAL[Q].n/cv.clientWidth)/IZ.z;IZ.x-=(e.clientX-last[0])*k;IZ.y-=(e.clientY-last[1])*k;last=[e.clientX,e.clientY];sync(true)});
+ const up=()=>{if(last){last=null;sync(false)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);}
+
+function applyTarget(){Object.assign(P,tgt(cur),{det:PROJ[cur].det});sync(false)}
+function setMode(m,user){mode=m;const pj=PROJ[cur];
+ if(m==='guide'){
+  $('#modePanel').innerHTML=`<div class="cards">${pj.steps.map((s,i)=>`<div class="card"><b>Adım ${i+1}/${pj.steps.length}</b><p>${s}</p></div>`).join('')}</div>
+  <p><b>Görüntüde ne görmeliyim?</b> ${pj.see}</p>
+  <div class="rev">Eğitmen kontrolü bekliyor: içerik ders kitabı özetidir, hocanla doğrula.</div>
+  <div class="row"><button class="btn" id="bApply">Doğru pozisyonu göster</button><button class="btn sec" id="bTry">Şimdi sen dene</button></div>`;
+  $('#bApply').onclick=applyTarget;$('#bTry').onclick=()=>{Object.assign(P,ANAT,{det:pj.det});setMode('practice',true)};
+ }else{
+  $('#modePanel').innerHTML=`<p>Hasta anatomik duruşta. <b>${pj.name}</b> için konumlandır, sonra kontrol et. Takılırsan "Rehber"e bak.</p>
+  <div class="row"><button class="btn" id="bCheck">Kontrol et</button><button class="btn sec" id="bNew">Baştan başla</button></div><div id="fbBox"></div>`;
+  $('#bCheck').onclick=check;$('#bNew').onclick=()=>{Object.assign(P,ANAT,{det:pj.det});$('#fbBox').innerHTML='';sync(false)};
+ }
+ sync(false);
+}
+const sg=v=>(v>0?'+':'')+(+v.toFixed(1));
+function check(){
+ const pj=PROJ[cur],t=tgt(cur),tl=pj.tol,it=[];
+ const add=(ok,txt)=>it.push({ok,txt});
+ add(P.face===t.face,P.face===t.face?`Hasta yönü doğru (${t.face})`:`Hasta yönü yanlış: ${t.face==='AP'?'sırtı':'yüzü'} dedektöre olmalı (${t.face})`);
+ const dr=P.rot-t.rot;add(Math.abs(dr)<=tl.rot,Math.abs(dr)<=tl.rot?`Rotasyon ${P.rot}° (hedef ${t.rot}°, uygun)`:`Rotasyon ${sg(dr)}°: ${dr>0?'fazla':'az'} döndürülmüş (hedef ${t.rot}° ±${tl.rot})`);
+ const da=P.arm-t.arm;const an=t.arm>10?'dış':t.arm<-10?'iç':'nötr';add(Math.abs(da)<=tl.arm,Math.abs(da)<=tl.arm?`Kol rotasyonu uygun (${an})`:`Kol rotasyonu ${sg(da)}°: kol ${an} rotasyonda olmalı`);
+ const dt=P.tube-t.tube;add(Math.abs(dt)<=tl.tube,Math.abs(dt)<=tl.tube?'Tüp açısı uygun (dik)':`Tüp açısı ${sg(dt)}° (${dt>0?'kranial':'kaudal'}): ışın dik olmalı`);
+ const dx=P.cx-t.cx,dy=P.cy-t.cy,dd=Math.hypot(dx,dy);
+ add(dd<=tl.c,dd<=tl.c?`Merkezleme uygun (${dd.toFixed(1)} cm sapma)`:`Merkez ışın ${[Math.abs(dx)>=.5?Math.abs(dx).toFixed(1)+' cm '+(dx>0?'fazla medial':'fazla lateral'):'',Math.abs(dy)>=.5?Math.abs(dy).toFixed(1)+' cm '+(dy>0?'fazla süperior':'fazla inferior'):''].filter(Boolean).join(', ')}`);
+ const so=P.sid>=95&&P.sid<=115;add(so,so?`SID ${P.sid} cm uygun`:`SID ${P.sid} cm: omuz için 100 cm civarı olmalı`);
+ const sc=Math.round(it.filter(i=>i.ok).length/it.length*100);
+ const r=prog[cur]||{best:0,n:0};r.n++;r.best=Math.max(r.best,sc);r.last=sc;prog[cur]=r;sv('prog',prog);
+ $('#fbBox').innerHTML=`<div class="row" style="align-items:center;gap:14px;margin-top:10px"><span class="score" style="color:${sc===100?'var(--ok)':sc>=67?'var(--warn)':'var(--bad)'}">${sc}%</span><span class="mut">En iyi: ${r.best}% · ${r.n}. deneme<br>${sc===100?'Mükemmel. Görüntüyü hedefle karşılaştır.':'"Hedef (hayalet)" ile doğru pozu görebilirsin.'}</span></div><ul class="fb">${it.map(i=>`<li class="${i.ok?'ok':'bad'}">${i.txt}</li>`).join('')}</ul>`;
+}
+
+/* ---------- 3D ---------- */
+let S3=null,threeLoading=false;
+function openExam(){
+ $('#ttl').textContent=PROJ[cur].name;tgtKey='';IZ.z=1;IZ.x=IZ.y=0;
+ Object.assign(P,ANAT,{det:PROJ[cur].det});ghost=false;
+ setMode(mode);loadCT();
+ if(window.THREE){if(!S3)S3=make3D();S3.select(null);S3.camReset();S3.resize();sync(false);return}
+ if(threeLoading)return;threeLoading=true;
+ const s=document.createElement('script');s.src='three.min.js';
+ s.onload=()=>{S3=make3D();if(CT&&CT.ready(SEX))S3.loadMesh(SEX);S3.resize();sync(false)};
+ s.onerror=()=>{$('#load3d').textContent='3D oda yüklenemedi. Görüntü ve kontroller yine çalışır.'};
+ document.head.appendChild(s);
+}
+function make3D(){
+ const T3=THREE,V=a=>new T3.Vector3(a[0],a[1],a[2]),Y=new T3.Vector3(0,1,0);
+ const cv=$('#c3d');const rd=new T3.WebGLRenderer({canvas:cv,antialias:Q>0,powerPreference:'low-power'});
+ rd.setPixelRatio(Math.min(devicePixelRatio||1,QUAL[Q].pr));
+ const sc=new T3.Scene();sc.background=new T3.Color(0x1b2026);
+ sc.add(new T3.HemisphereLight(0xeef3fa,0x3a3530,.85));
+ const dl=new T3.DirectionalLight(0xffffff,.75);dl.position.set(150,300,220);sc.add(dl);
+ const dl2=new T3.DirectionalLight(0xbfd4ff,.25);dl2.position.set(-200,120,-150);sc.add(dl2);
+ const cam=new T3.PerspectiveCamera(42,1,5,5000);
+ const M=(c,o={})=>new T3.MeshStandardMaterial({color:c,roughness:.75,metalness:0,...o});
+ const tag=(o,k)=>{o.traverse(c=>{if(c.isMesh)c.userData.pick=k});return o};
+ function seg(a,b,r1,r2,m,n=20){a=V(a);b=V(b);const v=b.clone().sub(a),L=v.length();const ms=new T3.Mesh(new T3.CylinderGeometry(r2,r1,L,n,1,true),m);ms.position.copy(a).addScaledVector(v,.5);ms.quaternion.setFromUnitVectors(Y,v.normalize());return ms}
+ const SPH=new T3.SphereGeometry(1,24,16);
+ function el(c,r,m){const ms=new T3.Mesh(SPH,m);ms.position.set(c[0],c[1],c[2]);ms.scale.set(r[0],r[1],r[2]);return ms}
+ function capsule(a,b,r,m){const g=new T3.Group();g.add(seg(a,b,r,r,m,10),el(a,[r,r,r],m),el(b,[r,r,r],m));return g}
+ const mats={skin:M(0xd2a184,{roughness:.62,transparent:true,opacity:1}),hair:M(0x3a2a20,{roughness:.9,transparent:true}),cloth:M(0x58728e,{roughness:.95,transparent:true}),eye:M(0x1d1d1d),bone:M(0xf2ead6,{roughness:.5})};
+ function hand(m){const h=new T3.Group();
+  h.add(el([0,-4,0],[1.35,4.4,3.9],m));
+  [[-2.7,5.4],[-.9,6.6],[.9,7.1],[2.7,6.2]].forEach(([z,l])=>h.add(capsule([0,-7.6,z*.95],[0,-7.6-l,z*1.05],.68,m)));
+  h.add(capsule([0,-2.5,3.2],[.4,-6.6,6.2],.85,m));return h}
+ function body(m,sex,ghostMode){
+  const f=sex==='f',g=new T3.Group(),sk=ghostMode?m:mats.skin,hr=ghostMode?m:mats.hair,cl=ghostMode?m:mats.cloth;
+  const prof=f?[[-64,0],[-63,.66],[-58,1.04],[-50,1.09],[-40,.94],[-32,.79],[-24,.84],[-14,.93],[-5,.94],[1,.88],[4,.68],[6,.4],[6.5,0]]:[[-64,0],[-63,.64],[-58,.96],[-50,1],[-40,.93],[-32,.87],[-22,.93],[-12,1.0],[-4,1],[1,.92],[4,.72],[6,.42],[6.5,0]];
+  const tor=new T3.Mesh(new T3.LatheGeometry(prof.map(([y,r])=>new T3.Vector2(r,y)),36),sk);tor.position.set(17,0,1);tor.scale.set(f?14.6:15.5,1,f?9.8:10.5);g.add(tor);
+  const sw=f?1.6:0;
+  g.add(el([-.5+sw,-.5,-.5],[f?4.6:5.3,5.5,5.4],sk),el([34.5-sw,-.5,-.5],[f?4.6:5.3,5.5,5.4],sk),el([8+sw/2,1.5,-1.5],[10,4.4,6.6],sk),el([26-sw/2,1.5,-1.5],[10,4.4,6.6],sk));
+  if(!f)g.add(el([11.5,-9.5,7.6],[6.6,4.4,2.6],sk),el([22.5,-9.5,7.6],[6.6,4.4,2.6],sk));
+  else{g.add(el([11.5,-14,8.6],[4.6,4.4,4.4],sk),el([22.5,-14,8.6],[4.6,4.4,4.4],sk));const bra=new T3.Mesh(new T3.CylinderGeometry(1,1,6,36,1,true),cl);bra.position.set(17,-14,1.4);bra.scale.set(15.4,1,11.6);g.add(bra);g.add(el([11.5,-14,9.6],[4.9,4.1,4],cl),el([22.5,-14,9.6],[4.9,4.1,4],cl))}
+  g.add(seg([17,1,-1.2],[17,17,-.4],f?5:5.9,f?4.5:5.3,sk));
+  g.add(el([17,26.5,1.2],[f?7.6:8,10.6,9.4],sk),el([17,20.5,3.6],[f?5.8:6.6,5.2,6.2],sk));
+  const nose=new T3.Mesh(new T3.ConeGeometry(1.2,3.2,10),sk);nose.position.set(17,24.6,10.4);nose.rotation.x=.35;g.add(nose);
+  g.add(el([9.3,25.2,.6],[.9,2.6,1.7],sk),el([24.7,25.2,.6],[.9,2.6,1.7],sk));
+  if(!ghostMode)g.add(el([14,27.6,9.1],[.7,.55,.4],mats.eye),el([20,27.6,9.1],[.7,.55,.4],mats.eye));
+  if(f){g.add(el([17,28.6,-.4],[8.3,10.2,9.6],hr),el([17,17,-6.2],[8,11,3.2],hr))}else g.add(el([17,30.2,-.6],[8.25,7.6,9.3],hr));
+  g.add(el([17,-56,1],[f?17.2:16.2,9.5,11.6],cl));
+  const hx=f?1.2:0;
+  [[10-hx,1],[24+hx,-1]].forEach(([x,s])=>{
+   g.add(seg([x,-58,1],[x+s*.6,-102,1.6],f?8.2:7.6,5.3,sk),el([x+s*.6,-102,1.6],[5.3,5.6,5.4],sk));
+   g.add(seg([x+s*.6,-102,1.6],[x+s*.6,-136,.2],5.1,3.3,sk),el([x+s*.6,-114,-.6],[4.9,9,5],sk),el([x+s*.6,-136,.2],[3.3,3.3,3.3],sk));
+   g.add(el([x+s*.6,-139.2,4.6],[4.1,2.4,11.2],sk),el([x+s*.6,-138.6,-1.6],[3.2,2.8,3.4],sk));
+  });
+  // sol kol (anatomik duruş, sabit)
+  const lx=36-sw;g.add(seg([lx-1,-2,.5],[lx+1,-30,.5],4.4,3.5,sk),el([lx+1,-30,.5],[3.5,3.5,3.5],sk),seg([lx+1,-30,.5],[lx+1.6,-54,.8],3.4,2.3,sk),el([lx+1.6,-54,.8],[2.3,2.3,2.3],sk));
+  const lh=hand(sk);lh.position.set(lx+1.6,-54,.8);lh.rotation.y=Math.PI/2;g.add(lh);
+  // sağ kol: rotasyon grubu
+  const rx=-2+sw;g.add(seg([rx+1,-2,.5],[rx-1,-30,.5],4.4,3.5,sk));
+  const arm=new T3.Group();arm.position.set(rx-1,-30,.5);g.add(arm);
+  arm.add(el([0,0,0],[3.5,3.5,3.5],sk),seg([0,0,0],[-.6,-24,.3],3.4,2.3,sk),el([-.6,-24,.3],[2.3,2.3,2.3],sk));
+  const hd=hand(sk);hd.position.set(-.6,-24,.3);arm.add(hd);
+  const epi=new T3.Group();arm.add(epi);
+  return {g,arm,hand:hd,epi};
+ }
+ // dünya: hasta sabit, cihazlar hareket eder
+ const room=new T3.Group();sc.add(room);
+ const flr=new T3.Mesh(new T3.PlaneGeometry(900,900),M(0x262b31,{roughness:1}));flr.rotation.x=-Math.PI/2;room.add(flr);
+ const grid=new T3.GridHelper(900,30,0x323a43,0x2c333b);grid.position.y=.2;room.add(grid);
+ const wall=new T3.Mesh(new T3.PlaneGeometry(900,300),M(0x2a3037,{roughness:1}));wall.position.set(0,150,-160);room.add(wall);
+ const imgG=new T3.Group();sc.add(imgG);
+ const pO=new T3.Group(),pI=new T3.Group();pO.add(pI);imgG.add(pO);
+ let bd=null;const eM=M(0x5aa9ff);
+ const gO=new T3.Group(),gI=new T3.Group();gO.add(gI);imgG.add(gO);let gb=null;
+ const ghM=new T3.MeshBasicMaterial({color:0x5ad1ff,transparent:true,opacity:.15,depthWrite:false});
+
+ // ---- gerçekçi insan (Rocketbox, MIT) ----
+ const humData={},humTex={},humMats=[];const TL=new T3.TextureLoader();
+ function tex(u){if(!humTex[u]){const t=TL.load(u,()=>draw());t.anisotropy=4;humTex[u]=t}return humTex[u]}
+ async function humFetch(sx){if(!humData[sx]){humData[sx]=fetch(`human/human_${sx}.json`).then(r=>r.json())}return humData[sx]}
+ const dec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
+ function humMatSet(sx){return[M(0xffffff,{map:tex(`human/${sx}_body.jpg`),roughness:.8,transparent:true}),M(0xffffff,{map:tex(`human/${sx}_head.jpg`),roughness:.7,transparent:true}),M(0xffffff,{map:tex(`human/${sx}_opac.png`),roughness:.9,transparent:true,alphaTest:.35,side:T3.DoubleSide})]}
+ const LHUM={m:[.152,-.98,.131],f:[.242,-.937,.25]}; // BT sol humerus ekseni
+ function buildHuman(d,sx,ghostMat){
+  const n=d.n,g=new T3.BufferGeometry();
+  const ps=dec(d.pos,Int16Array),ns=dec(d.nor,Int8Array),us=dec(d.uv,Uint16Array);
+  const P3=new Float32Array(n*3),N3=new Float32Array(n*3),U2=new Float32Array(n*2);
+  for(let i=0;i<n*3;i++){P3[i]=ps[i]/100;N3[i]=ns[i]/127}for(let i=0;i<n*2;i++)U2[i]=us[i]/65535;
+  g.setAttribute('position',new T3.BufferAttribute(P3,3));g.setAttribute('normal',new T3.BufferAttribute(N3,3));g.setAttribute('uv',new T3.BufferAttribute(U2,2));
+  g.setAttribute('skinIndex',new T3.Uint16BufferAttribute(Array.from(dec(d.si,Uint8Array)),4));
+  g.setAttribute('skinWeight',new T3.BufferAttribute(new Float32Array(Array.from(dec(d.sw,Uint8Array),v=>v/255)),4));
+  d.groups.forEach(q=>g.addGroup(q.start,q.count,q.materialIndex));
+  const mt=ghostMat?[ghostMat,ghostMat,ghostMat]:humMatSet(sx);if(!ghostMat)humMats.push(...mt);
+  const sm=new T3.SkinnedMesh(g,mt);sm.frustumCulled=false;
+  const bones=d.bones.map(b=>{const o=new T3.Bone();o.name=b.n;o.position.fromArray(b.t);o.quaternion.fromArray(b.q);return o});
+  const root=new T3.Group();d.bones.forEach((b,i)=>{(b.p<0?root:bones[b.p]).add(bones[i])});
+  sm.matrixAutoUpdate=false;sm.matrix.fromArray(d.meshMatrix);root.add(sm);
+  root.updateMatrixWorld(true);
+  sm.bind(new T3.Skeleton(d.skel.map(i=>bones[i]),d.inv.map(e=>new T3.Matrix4().fromArray(e))),new T3.Matrix4().fromArray(d.bind));
+  const B=k=>bones.find(b=>b.name==='Bip01_'+k);
+  const wp=o=>{root.updateMatrixWorld(true);return root.worldToLocal(o.getWorldPosition(new T3.Vector3()))};
+  const wq=o=>{root.updateMatrixWorld(true);return o.getWorldQuaternion(new T3.Quaternion())};
+  const rotW=(o,q)=>{const pq=wq(o.parent).invert();o.quaternion.copy(pq.multiply(q).multiply(wq(o)))}; // world-space rotation
+  const aim=(o,c,dir)=>{const v=wp(c).sub(wp(o)).normalize();rotW(o,new T3.Quaternion().setFromUnitVectors(v,new T3.Vector3(...dir).normalize()))};
+  const twist=(o,c,ang)=>{const ax=wp(c).sub(wp(o)).normalize();rotW(o,new T3.Quaternion().setFromAxisAngle(ax,ang))};
+  // omuz genişliği: humerus başları arası ~35 cm (BT ile uyum)
+  ['R','L'].forEach(s=>{const ua=B(s+'_UpperArm');ua.position.multiplyScalar(.72)});
+  const rest={};
+  ['R','L'].forEach(s=>{const sg=s==='R'?-1:1,ua=B(s+'_UpperArm'),fa=B(s+'_Forearm'),h=B(s+'_Hand'),th=B(s+'_Finger0'),mf=B(s+'_Finger2');
+   aim(ua,fa,s==='R'?SUBJ[sx].axd:[-SUBJ[sx].axd[0],SUBJ[sx].axd[1],SUBJ[sx].axd[2]]);aim(fa,h,[sg*.05,-1,.1]);aim(h,mf,[sg*.03,-1,.12]);
+   // başparmak öne (nötr, kol 0°)
+   const ax=wp(h).sub(wp(fa)).normalize(),t=wp(th).sub(wp(h));t.addScaledVector(ax,-t.dot(ax)).normalize();
+   const want=new T3.Vector3(0,0,1);want.addScaledVector(ax,-want.dot(ax)).normalize();
+   let a=Math.acos(Math.max(-1,Math.min(1,t.dot(want))));if(new T3.Vector3().crossVectors(t,want).dot(ax)<0)a=-a;twist(fa,h,a);
+   rest[s]={ua:ua.quaternion.clone(),fa:fa.quaternion.clone()}});
+  const hold=new T3.Group();hold.add(root);
+  const o=wp(B('R_UpperArm'));root.position.set(-o.x,-o.y,-o.z);
+  const epi=new T3.Group();hold.add(epi);
+  function setArm(s,deg){const sg=s==='R'?-1:1,ua=B(s+'_UpperArm'),fa=B(s+'_Forearm'),h=B(s+'_Hand');
+   ua.quaternion.copy(rest[s].ua);fa.quaternion.copy(rest[s].fa);
+   const r=deg*D2R;twist(ua,fa,sg*r);aim(fa,h,[sg*.06,-1,.2]);aim(h,B(s+'_Finger2'),[sg*.03,-1,.2]);twist(fa,h,sg*r);}
+  setArm('L',45);
+  return {g:hold,epi,hand:null,human:true,setArm:deg=>{setArm('R',deg);root.updateMatrixWorld(true);const e=wp(B('R_Forearm')).add(root.position);epi.position.copy(e);epi.rotation.y=(45-deg)*D2R}};
+ }
+ let humTok=0;
+ async function loadHuman(){const sx=SEX,tok=++humTok;let d;try{d=await humFetch(sx)}catch(e){console.warn(e);return}
+  if(tok!==humTok||!bd)return;
+  humMats.length=0;const nb=buildHuman(d,sx,null);const ng=buildHuman(d,sx,ghM);
+  pI.remove(bd.g);gI.remove(gb.g);bd=nb;gb=ng;tag(bd.g,'pat');pI.add(bd.g);gI.add(gb.g);
+  bd.epi.add(seg([-3.2,0,0],[3.2,0,0],.55,.55,eM,8));if(selK)select(selK);update()}
+ function rebuild(){
+  if(bd)pI.remove(bd.g);if(gb)gI.remove(gb.g);
+  bd=body(mats.skin,SEX,false);tag(bd.g,'pat');pI.add(bd.g);
+  bd.epi.add(seg([-5,0,0],[5,0,0],.8,.8,eM,8));
+  gb=body(ghM,SEX,true);gI.add(gb.g);update();loadHuman();
+ }
+ // kemikler
+ const bm=mats.bone,bG=new T3.Group();pI.add(bG);
+ bG.add(el([0,0,0],[2.4,2.4,2.4],bm),seg([-.6,-1.6,0],[-1.6,-33,.3],1.15,1.15,bm));
+ const gt=el([0,0,0],[1.15,1.15,1.15],bm);bG.add(gt);
+ const sq=new T3.BufferGeometry();const qv=[[-1.8,1.8],[-10,4],[-8.5,-15],[-1.5,-2.8]].map(([s,t])=>L2W(s,t,0));
+ sq.setAttribute('position',new T3.Float32BufferAttribute([...qv[0],...qv[1],...qv[2],...qv[0],...qv[2],...qv[3]],3));sq.computeVertexNormals();
+ bG.add(new T3.Mesh(sq,M(0xf2ead6,{side:T3.DoubleSide})));
+ const gl=el([0,0,0],[.65,1.9,1.3],bm);gl.position.set(...L2W(-.6,0,0));gl.quaternion.setFromRotationMatrix(new T3.Matrix4().makeBasis(V(UU),Y.clone(),V(NN)));bG.add(gl);
+ [[[-10,3.2,-.3],[-1.6,3.4,-2.2],.55],[[-1.6,3.4,-2.2],[3.5,3.6,.2],.7],[[-1.6,1.8,.4],[-1.2,2.6,2.6],.55],[[-1.2,2.6,2.6],[.3,1.6,3.2],.5],[[-1.5,-2.6,0],[-8.5,-15,0],.55]].forEach(([a,b,r])=>bG.add(seg(L2W(...a),L2W(...b),r,r,bm,10)));
+ bG.add(seg([14.5,1.5,7.5],[7,3,6],.85,.85,bm),seg([7,3,6],[1.2,3.8,-.6],.8,.8,bm),seg([17,-50,-5.5],[17,14,-5.5],2.2,2.2,bm));
+ // dedektör + statif (imgG içinde)
+ const det=new T3.Group();imgG.add(det);
+ const eqM=M(0xd9dde2,{roughness:.45}),dark=M(0x3a4048),mid=M(0x8d959e,{roughness:.5});
+ const dh=new T3.Mesh(new T3.BoxGeometry(1,1,1),eqM);det.add(dh);
+ const da=new T3.Mesh(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({color:0x3b5876}));da.position.z=.05;det.add(da);
+ const xh=new T3.LineSegments(new T3.BufferGeometry().setAttribute('position',new T3.Float32BufferAttribute([-.5,0,.1,.5,0,.1,0,-.5,.1,0,.5,.1],3)),new T3.LineBasicMaterial({color:0x9cc7ff}));det.add(xh);
+ const stand=new T3.Group();imgG.add(stand);
+ const col=new T3.Mesh(new T3.BoxGeometry(14,230,12),eqM);stand.add(col);
+ const base=new T3.Mesh(new T3.BoxGeometry(50,4,50),dark);stand.add(base);
+ const car=new T3.Mesh(new T3.BoxGeometry(24,30,8),mid);stand.add(car);
+ // masa (dünyada sabit)
+ const table=new T3.Group();room.add(table);
+ {const o=new T3.Mesh(new T3.BoxGeometry(66,4,215),eqM);o.position.set(0,76,40);table.add(o)}
+ {const o=new T3.Mesh(new T3.BoxGeometry(60,2,200),M(0x2d4a63,{roughness:1}));o.position.set(0,79,40);table.add(o)}
+ {const o=new T3.Mesh(new T3.BoxGeometry(34,72,44),dark);o.position.set(0,38,60);table.add(o)}
+ {const o=new T3.Mesh(new T3.BoxGeometry(60,4,80),dark);o.position.set(0,2,60);table.add(o)}
+ // tüp
+ const tube=new T3.Group();imgG.add(tube);
+ const tmats=[eqM.clone(),mid.clone(),dark.clone()];
+ const hs=new T3.Mesh(new T3.CylinderGeometry(9,9,40,28),tmats[0]);hs.rotation.z=Math.PI/2;hs.position.z=-12;tube.add(hs);
+ [-21,21].forEach(x=>{const c=new T3.Mesh(new T3.CylinderGeometry(10.2,10.2,3,28),tmats[1]);c.rotation.z=Math.PI/2;c.position.set(x,0,-12);tube.add(c)});
+ const cl=new T3.Mesh(new T3.BoxGeometry(20,20,15),tmats[0]);cl.position.z=4;tube.add(cl);
+ const cf=new T3.Mesh(new T3.BoxGeometry(14,14,1),tmats[2]);cf.position.z=11.8;tube.add(cf);
+ const hb=new T3.Mesh(new T3.BoxGeometry(30,2,2),tmats[1]);hb.position.set(0,-12,6);tube.add(hb);
+ const knob=new T3.Mesh(new T3.CylinderGeometry(1.6,1.6,2,12),tmats[2]);knob.rotation.x=Math.PI/2;knob.position.set(6,6,12.2);tube.add(knob);
+ tag(tube,'tube');
+ const ccol=new T3.Mesh(new T3.BoxGeometry(12,1,12),mid);room.add(ccol);tag(ccol,'tube');
+ const rail=new T3.Mesh(new T3.BoxGeometry(14,8,500),dark);room.add(rail);
+ const beamG=new T3.BufferGeometry();beamG.setAttribute("position",new T3.Float32BufferAttribute(new Array(48).fill(0),3));
+ const beam=new T3.LineSegments(beamG,new T3.LineBasicMaterial({color:0xffe066,transparent:true,opacity:.7}));imgG.add(beam);
+ const pyrG=new T3.BufferGeometry();pyrG.setAttribute('position',new T3.Float32BufferAttribute(new Array(36).fill(0),3));
+ imgG.add(new T3.Mesh(pyrG,new T3.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.07,side:T3.DoubleSide,depthWrite:false})));
+ const crG=new T3.BufferGeometry();crG.setAttribute('position',new T3.Float32BufferAttribute([0,0,0,0,0,0],3));
+ imgG.add(new T3.Line(crG,new T3.LineBasicMaterial({color:0xffd23f})));
+ // kamera
+ const CAMS=[[.6,.22,330],[0,.08,300],[1.5708,.12,300],[-.7,.3,340],[.3,1.25,360]];let ci=0;
+ const orb={th:.6,ph:.22,r:330},tgt=new T3.Vector3(),pan=new T3.Vector3();
+ function place(){const t=tgt.clone().add(pan);cam.position.set(t.x+orb.r*Math.sin(orb.th)*Math.cos(orb.ph),t.y+orb.r*Math.sin(orb.ph),t.z+orb.r*Math.cos(orb.th)*Math.cos(orb.ph));cam.lookAt(t)}
+ // seçim + sürükleme
+ const rc=new T3.Raycaster(),ndc=new T3.Vector2();let selK=null;
+ function ray(e){const b=cv.getBoundingClientRect();ndc.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);rc.setFromCamera(ndc,cam);return rc}
+ function pick(e){const hits=ray(e).intersectObjects([tube,ccol,pO],true).filter(h=>h.object.userData.pick&&h.object.visible);return hits.length?hits[0].object.userData.pick:null}
+ function tiltBy(dy){const g=geom(P),a=P.tube*D2R,D=P.sid-g.depth/Math.cos(a);const na=Math.atan2(D*Math.sin(a)-dy,D*Math.cos(a))/D2R;P.tube=Math.max(-30,Math.min(30,Math.round(na*2)/2))}
+ function moveTube(dy){if(TMODE==='lock')tiltBy(dy*2.5);else P.cy=Math.max(-10,Math.min(10,P.cy+dy));sync(false)}
+ function select(k){selK=k;mats.skin.emissive.setHex(k==='pat'?0x1d3550:0);humMats.forEach(m=>m.emissive.setHex(k==='pat'?0x1d3550:0));tmats.forEach(m=>m.emissive.setHex(k==='tube'?0x1d3550:0));ccol.material.emissive&&ccol.material.emissive.setHex(k==='tube'?0x1d3550:0);
+  const si=$('#selInfo');si.hidden=!k;
+  if(k==='tube')si.innerHTML=`Tüp seçili: sürükle ya da tuşlarla taşı. <button class="tb" data-a="up">Yukarı</button> <button class="tb" data-a="dn">Aşağı</button> <button class="tb" data-a="sid-">SID −</button> <button class="tb" data-a="sid+">SID +</button><br><span class="seg" style="margin-top:6px"><button data-a="par" class="${TMODE==='par'?'on':''}">Açı sabit (paralel kayar)</button><button data-a="lock" class="${TMODE==='lock'?'on':''}">Omza kilitli (açı değişir)</button></span>`;
+  if(k==='pat')si.innerHTML='Hasta seçili: sağa-sola sürükle = döndür. <button class="tb" data-a="face">AP ↔ PA</button> <button class="tb" data-a="arm-">Kol iç</button> <button class="tb" data-a="arm+">Kol dış</button>';
+  $$('#selInfo [data-a]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=b.dataset.a,cl=(k,v)=>{const s=SL.find(s=>s.k===k);P[k]=Math.max(s.min,Math.min(s.max,v))};
+   if(a==='sid-')cl('sid',P.sid-10);if(a==='sid+')cl('sid',P.sid+10);if(a==='up'){moveTube(2);return}if(a==='dn'){moveTube(-2);return}if(a==='par'||a==='lock'){TMODE=a;sv('tmode',a);select('tube');return}
+   if(a==='face')P.face=P.face==='AP'?'PA':'AP';if(a==='arm-')cl('arm',P.arm-15);if(a==='arm+')cl('arm',P.arm+15);sync(false)});
+  draw()}
+ const pts=new Map();let pd=0,drag=null,moved=0,plane=new T3.Plane(),lastHit=null;
+ function planeHit(e){const p=new T3.Vector3();return ray(e).ray.intersectPlane(plane,p)?p:null}
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;
+  if(pts.size===1){const k=pick(e);drag=null;
+   if(k&&k===selK){drag=k;if(k==='tube'){const g=geom(P);const n=imgG.localToWorld(V(g.S)).sub(imgG.localToWorld(V(g.Dc))).normalize();plane.setFromNormalAndCoplanarPoint(n,imgG.localToWorld(V(g.T)));lastHit=planeHit(e)}}
+   cv._downPick=k}else drag=null});
+ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);
+  pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===1){
+   if(drag==='tube'&&lastHit){const h=planeHit(e);if(h){const d=h.clone().sub(lastHit);const q=imgG.quaternion.clone().invert();d.applyQuaternion(q);const g=geom(P);
+     P.cx=Math.max(-10,Math.min(10,Math.round((P.cx+g.cb*d.x)*10)/10));if(TMODE==='lock')tiltBy(d.y);else P.cy=Math.max(-10,Math.min(10,Math.round((P.cy+d.y)*10)/10));
+     lastHit=h;const g2=geom(P);plane.setFromNormalAndCoplanarPoint(plane.normal,imgG.localToWorld(V(g2.T)));sync(true);lastHit=planeHit(e)||h}return}
+   if(drag==='pat'){P.rot=Math.max(-30,Math.min(75,Math.round(P.rot+dx*.35)));sync(true);return}
+   if(e.buttons===2||e.shiftKey)panBy(dx,dy);else{orb.th-=dx*.008;orb.ph=Math.max(-.15,Math.min(1.45,orb.ph+dy*.006))}
+  }else if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)orb.r=Math.max(60,Math.min(900,orb.r*pd/d));pd=d;panBy(dx/2,dy/2)}
+  place();draw()});
+ function panBy(dx,dy){const k=orb.r/600;const right=new T3.Vector3().setFromMatrixColumn(cam.matrix,0),up=new T3.Vector3().setFromMatrixColumn(cam.matrix,1);pan.addScaledVector(right,-dx*k).addScaledVector(up,dy*k)}
+ const up=e=>{pts.delete(e.pointerId);pd=0;
+  if(pts.size===0){if(moved<6){select(cv._downPick||null)}if(drag)sync(false);drag=null}};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+ cv.addEventListener('wheel',e=>{e.preventDefault();orb.r=Math.max(60,Math.min(900,orb.r*(1+Math.sign(e.deltaY)*.1)));place();draw()},{passive:false});
+ function draw(){rd.render(sc,cam)}
+ function pose(O,I,b,p,g){O.position.set(...g.T);O.rotation.set(0,g.beta,0);I.position.set(-g.C[0],-g.C[1],-g.C[2]);
+  if(b.human){b.setArm(p.arm);return}b.hand.rotation.y=-2*p.arm*D2R;b.epi.rotation.y=(45-p.arm)*D2R}
+ function anchorOff(g,tab){ // hasta merkezini dünyada sabitle
+  const A=new T3.Vector3(17,-20,1).sub(V(g.C)).applyAxisAngle(Y,g.beta).add(V(g.T));
+  if(!tab)return new T3.Vector3(-A.x,141+P.cy,-A.z);
+  return new T3.Vector3(-A.x,80,A.y-20);
+ }
+ function update(){
+  if(!bd)return;
+  const g=geom(P),tab=setup==='table';
+  imgG.rotation.set(tab?-Math.PI/2:0,0,0);imgG.position.copy(anchorOff(g,tab));imgG.updateMatrixWorld(true);
+  pose(pO,pI,bd,P,g);
+  gO.visible=ghost;if(ghost){const t=target(),gt2=geom(t);pose(gO,gI,gb,t,gt2);
+   // hayalet: hedef pozun hastaya göre yeri (aynı merkez sabitleme)
+   const a1=anchorOff(g,tab),a2=anchorOff(gt2,tab);gO.position.add(a2.sub(a1).applyQuaternion(imgG.quaternion.clone().invert()))}
+  const tr=LOOK==='out'?1:LOOK==='mix'?.38:.07;mats.skin.opacity=tr;mats.skin.depthWrite=LOOK==='out';humMats.forEach(m=>{m.opacity=LOOK==='mix'?.25:tr});mats.hair.opacity=tr;mats.cloth.opacity=tr;
+  const ctOn=!!(ctG&&ctG.userData.sex===SEX);bG.visible=LOOK!=='out'&&!ctOn;
+  if(ctG){ctG.visible=ctOn&&LOOK!=='out';ctSkin.opacity=LOOK==='mix'?.32:.06}
+  bd.g.visible=bd.human?true:!(ctOn&&LOOK!=='out');ctSkin.visible=!bd.human;if(bd.human)bd.epi.visible=LOOK!=='out';
+  if(ctHum){const ax=V(SUBJ[SEX].axd).normalize();ctHum.quaternion.setFromAxisAngle(ax,P.arm*D2R)}
+  const tb=tub(P.arm);gt.position.set(tb[0]*1.9,.6,tb[1]*1.9);
+  det.position.set(g.Dc[0],g.Dc[1],0);dh.scale.set(g.W+10,g.H+10,5);dh.position.z=-2.6;da.scale.set(g.W,g.H,1);xh.scale.set(g.W,g.H,1);
+  stand.visible=!tab;table.visible=tab;
+  if(!tab){const fy=-imgG.position.y;col.position.set(g.Dc[0]+30,fy+115,-8);base.position.set(g.Dc[0]+30,fy+2,-8);car.position.set(g.Dc[0]+20,g.Dc[1],-7)}
+  else{det.position.z=-5}
+  tube.position.set(...g.S);tube.lookAt(imgG.localToWorld(V(g.Dc)));
+  const tw=imgG.localToWorld(V(g.S));const top=tw.y+10,ceil=Math.max(top+20,250);
+  ccol.scale.set(1,ceil-top,1);ccol.position.set(tw.x,(ceil+top)/2,tw.z);rail.position.set(tw.x,ceil+4,0);
+  const cs=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[g.Dc[0]+a*g.W/2,g.Dc[1]+b*g.H/2,tab?-5:0]);
+  const bp=[];cs.forEach(c=>bp.push(...g.S,...c));for(let i=0;i<4;i++)bp.push(...cs[i],...cs[(i+1)%4]);
+  beamG.attributes.position.array.set(bp);beamG.attributes.position.needsUpdate=true;
+  const pp=[];for(let i=0;i<4;i++)pp.push(...g.S,...cs[i],...cs[(i+1)%4]);pyrG.attributes.position.array.set(pp);pyrG.attributes.position.needsUpdate=true;
+  crG.attributes.position.array.set([...g.S,g.Dc[0],g.Dc[1],tab?-5:0]);crG.attributes.position.needsUpdate=true;
+  tgt.copy(imgG.localToWorld(new T3.Vector3(...g.T)));place();draw();
+ }
+ function resize(){const b=cv.parentElement.getBoundingClientRect();if(!b.width)return;rd.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();draw()}
+ const ro=new ResizeObserver(()=>resize());ro.observe(cv.parentElement);
+ $('#load3d').hidden=true;
+ function camSet(i){ci=i;[orb.th,orb.ph,orb.r]=CAMS[i];if(setup==='table'&&i===0){orb.th=1.1;orb.ph=.5}pan.set(0,0,0);place();draw()}
+ let ctG=null,ctHum=null;const ctSkin=new T3.MeshStandardMaterial({color:0xd2a184,roughness:.6,transparent:true,opacity:.32,depthWrite:false,side:T3.DoubleSide});const ctBone=M(0xf2ead6,{roughness:.5});
+ const meshCache={};
+ async function loadMesh(sx){const S=SUBJ[sx];if(ctG&&ctG.userData.sex===sx)return;
+  let data=meshCache[S.id];if(!data){try{data=meshCache[S.id]=await (await fetch(`ct/mesh_${S.id}.json`)).json()}catch(e){console.warn(e);return}}
+  if(SEX!==sx)return;if(ctG)pI.remove(ctG);ctG=new T3.Group();ctG.userData.sex=sx;
+  const mk=(o,mat)=>{const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(o.v,3));g.setIndex(o.f);g.computeVertexNormals();return new T3.Mesh(g,mat)};
+  for(const k in data){if(k==='skin'||k==='humerus_right')continue;ctG.add(mk(data[k],ctBone))}
+  const a0=V(S.ax0);ctHum=new T3.Group();ctHum.position.copy(a0);const hm=mk(data.humerus_right,ctBone);hm.position.copy(a0).negate();ctHum.add(hm);ctG.add(ctHum);
+  const sk=mk(data.skin,ctSkin);sk.renderOrder=2;ctG.add(sk);tag(ctG,'pat');pI.add(ctG);update()}
+ rebuild();
+ return {update,resize,rebuild,select,loadMesh,camNext(){camSet((ci+1)%CAMS.length)},camReset(){camSet(0)},zoom(k){orb.r=Math.max(60,Math.min(900,orb.r*k));place();draw()}};
+}
+
+const roI=new ResizeObserver(()=>{if(view==='exam')sync(false)});roI.observe($('#pimg'));
+
+/* ---------- QUIZ ---------- */
+const QZ={n:0,sc:0,total:8};
+const ERR=[['ok','Doğru pozisyon'],['under','Rotasyon eksik'],['over','Rotasyon fazla'],['tube','Tüp açılı (kranial)']];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startQuiz(){QZ.n=0;QZ.sc=0;$('#qText').textContent='Gerçek BT yükleniyor…';$('#qOpts').innerHTML='';loadCT().then(nextQ)}
+function nextQ(){
+ $('#qNext').hidden=true;$('#qFb').textContent='';$('#qRefW').hidden=true;$('#qRefL').hidden=true;
+ if(QZ.n>=QZ.total){const b=Math.max(ld('qbest',0),QZ.sc);sv('qbest',b);
+  $('#qProg').textContent='';$('#qText').textContent=`Bitti: ${QZ.sc}/${QZ.total} doğru (en iyi ${b}/${QZ.total})`;
+  $('#qOpts').innerHTML='<button class="btn" id="qAgain">Tekrar başla</button>';$('#qAgain').onclick=startQuiz;return}
+ QZ.n++;$('#qProg').textContent=`Soru ${QZ.n}/${QZ.total} · Puan ${QZ.sc}`;
+ const ids=Object.keys(PROJ),k=ids[Math.floor(Math.random()*ids.length)],pj=PROJ[k];
+ const j=a=>Math.round((Math.random()-.5)*a);
+ const T0=tgt(k);const p={...T0,det:pj.det,rot:T0.rot+j(6),arm:T0.arm+j(10),cx:T0.cx+j(2),cy:T0.cy+j(2)};
+ let q,opts,ans;
+ if(Math.random()<.5){q='Bu görüntü hangi projeksiyon?';opts=shuffle(ids.map(i=>[i,PROJ[i].name]));ans=k}
+ else{const e=ERR[Math.floor(Math.random()*ERR.length)][0];if(e==='under')p.rot=T0.rot-22;if(e==='over')p.rot=T0.rot+22;if(e==='tube')p.tube=20;
+  q=`Hedef: ${pj.name}. Görüntü doğru mu, değilse hata ne?`;opts=ERR;ans=e}
+ $('#qText').textContent=q;
+ paintImg($('#qc'),p,Q,false,{label:'?'});
+ $('#qOpts').innerHTML=opts.map(([v,t])=>`<button class="opt" data-v="${v}">${t}</button>`).join('');
+ $$('#qOpts .opt').forEach(b=>b.onclick=()=>{
+  if(!$('#qNext').hidden)return;const ok=b.dataset.v===ans;if(ok)QZ.sc++;
+  $$('#qOpts .opt').forEach(x=>x.classList.toggle('right',x.dataset.v===ans));if(!ok)b.classList.add('wrong');
+  $('#qFb').textContent=(ok?'Doğru. ':'Yanlış. ')+pj.see;$('#qNext').hidden=false;
+  $('#qRefW').hidden=false;$('#qRefL').hidden=false;paintImg($('#qr'),{...T0,det:pj.det},Q,false,{label:pj.short});
+  $('#qProg').textContent=`Soru ${QZ.n}/${QZ.total} · Puan ${QZ.sc}`;});
+}
+$('#qNext').onclick=nextQ;
+
+/* ---------- İLERLEME / AYARLAR ---------- */
+function renderProg(){$('#progT').innerHTML='<tr><th>Çekim</th><th style="text-align:right">En iyi</th><th style="text-align:right">Deneme</th></tr>'+Object.entries(PROJ).map(([i,p])=>{const r=prog[i];return `<tr><td>${p.name}</td><td class="n">${r?r.best+'%':'–'}</td><td class="n">${r?r.n:0}</td></tr>`}).join('')+`<tr><td>Quiz (en iyi)</td><td class="n">${ld('qbest',0)}/8</td><td class="n"></td></tr>`;
+ let live=0,all=0;const rows=Object.values(REG).map(r=>{let l=0,a=0;r.subs.forEach(su=>{l+=(su.live||[]).length;a+=(su.live||[]).length+(su.p||[]).length+(su.pre||[]).length});live+=l;all+=a;return `<tr><td>${LANG==='en'?r.en:r.n}</td><td class="n">${l}/${a}</td></tr>`}).join('');
+ $('#progC').innerHTML=`<tr><th>Bölge</th><th style="text-align:right">Hazır çekim</th></tr>${rows}<tr><td><b>Toplam</b></td><td class="n"><b>${live}/${all}</b></td></tr>`;
+ $('#progW').innerHTML=wish.length?wish.map(w=>`<li>${w}</li>`).join(''):'<li class="mut">Boş. "Yakında" etiketli bir çekime dokunup ekleyebilirsin.</li>'}
+$$('#segEnh button').forEach(b=>b.onclick=()=>{ENH=b.dataset.v==='1';sv('enh',ENH);tgtKey='';setUI()});
+function setUI(){$$('#segEnh button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===ENH));$$('#segQ button').forEach(b=>b.classList.toggle('on',+b.dataset.v===Q));$$('#segLang button').forEach(b=>b.classList.toggle('on',b.dataset.v===LANG))}
+$$('#segQ button').forEach(b=>b.onclick=()=>{Q=+b.dataset.v;sv('q',Q);setUI();tgtKey=''});
+$$('#segLang button').forEach(b=>b.onclick=()=>{if(b.dataset.v===LANG)return;LANG=b.dataset.v;sv('lang',LANG);if(LANG==='tr'){location.reload();return}setUI();drawFig();langApply()});setUI();
+$('#reset').onclick=()=>{for(const k in prog)delete prog[k];sv('prog',prog);sv('qbest',0);$('#resetMsg').textContent=T('Silindi.')};
+/* ---------- İLK AÇILIŞ TANITIMI ---------- */
+const INTRO=[
+ {i:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11h8M12 15l-3 6M12 15l3 6"/>',t:'Bölgeni seç',b:'<p>Ana ekrandaki figürde çalışmak istediğin bölgeye dokun. Yanıp sönen noktalarda hazır çekimler var.</p><p class="mut">Erkek/Kadın ve Dış/Saydam/Kemik düğmeleriyle figürü değiştirebilirsin.</p>'},
+ {i:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',t:'Hastayı ve tüpü konumlandır',b:'<p>Çekim ekranında 3D odada tüpe ya da hastaya dokunup sürükle. Altındaki röntgen görüntüsü gerçek BT verisinden anında yeniden hesaplanır.</p><p class="mut">Rehber modu adım adım anlatır, Pratik modu pozisyonunu puanlar.</p>'},
+ {i:'<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',t:'Kendini sına',b:'<p>Sol menüdeki Quiz ile görüntüye bakıp hatayı bul. Puanların İlerleme sayfasında bu cihazda saklanır.</p><p class="mut">Bu uygulama eğitim amaçlıdır; içerik henüz eğitmen kontrolünden geçmedi.</p>'}];
+let inK=0;
+function introShow(k){inK=k;const c=INTRO[k];$('#inIco').innerHTML=`<svg viewBox="0 0 24 24">${c.i}</svg>`;$('#inT').textContent=c.t;$('#inB').innerHTML=c.b;
+ $('#inD').innerHTML=INTRO.map((_,j)=>`<i class="${j===k?'on':''}"></i>`).join('');$('#inNext').textContent=k===INTRO.length-1?'Başla':'İleri';$('#inSkip').hidden=k===INTRO.length-1;$('#intro').classList.add('on')}
+function introEnd(){$('#intro').classList.remove('on');sv('introSeen',1)}
+$('#inNext').onclick=()=>inK<INTRO.length-1?introShow(inK+1):introEnd();
+$('#inSkip').onclick=introEnd;
+$('#dIntro').onclick=()=>{drawer(false);introShow(0)};
+langApply();
+/* telefona kurulabilme: kendi alan adında (https) çalışırken çevrimdışı önbellek; önizleme çerçevesinde atlanır */
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+go('home');
+if(!ld('introSeen',0))introShow(0);
+}
+</script>
+</body>
+</html>

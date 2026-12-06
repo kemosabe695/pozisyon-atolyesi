@@ -1,0 +1,95 @@
+FIGURE ASSETS - LICENSES AND ATTRIBUTION
+Downloaded 2026-12-06. License data taken from each Wikimedia Commons file page (imageinfo extmetadata) / the GitHub repository LICENSE.
+
+==========================================================================
+2d_skeleton/
+==========================================================================
+
+skeleton_front_nolabels_LadyofHats.svg
+  Source file: File:Human_skeleton_front_no-text_no-color.svg
+  License page: https://commons.wikimedia.org/wiki/File:Human_skeleton_front_no-text_no-color.svg
+  Author: LadyofHats (Mariana Ruiz Villarreal)
+  License: Public domain
+  Notes: grayscale line drawing, no text, front view, palms forward.
+
+skeleton_back_nolabels_LadyofHats.svg
+  Source file: File:Human_skeleton_back_no-text_no-color.svg
+  License page: https://commons.wikimedia.org/wiki/File:Human_skeleton_back_no-text_no-color.svg
+  Author: LadyofHats (Mariana Ruiz Villarreal)
+  License: Public domain
+  Notes: grayscale line drawing, no text, back view.
+
+skeleton_front_nolabels_Haggstrom.svg
+  Source file: File:Human_skeleton_front_-_no_labels.svg
+  License page: https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg
+  Author: Mikael Häggström (derived from LadyofHats' Human_skeleton_front_en.svg)
+  License: Public domain
+  Notes: colored (bone yellow) version, labels removed, front view.
+
+skeleton_front_en_labeled.svg
+  Source file: File:Human_skeleton_front_en.svg
+  License page: https://commons.wikimedia.org/wiki/File:Human_skeleton_front_en.svg
+  Author: LadyofHats (Mariana Ruiz Villarreal)
+  License: Public domain
+  Notes: colored, English labels as <text> elements.
+
+skeleton_back_en_labeled.svg
+  Source file: File:Human_skeleton_back_en.svg
+  License page: https://commons.wikimedia.org/wiki/File:Human_skeleton_back_en.svg
+  Author: LadyofHats (Mariana Ruiz Villarreal)
+  License: Public domain
+  Notes: colored, English labels drawn as paths (no <text> elements).
+
+==========================================================================
+2d_body/
+==========================================================================
+
+male_front_3d-shaded_Goran_tek-en.svg
+  Source file: File:Male_front_3d-shaded_human_illustration.svg
+  License page: https://commons.wikimedia.org/wiki/File:Male_front_3d-shaded_human_illustration.svg
+  Author: Goran_tek-en
+  License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  Notes: SHARE-ALIKE. Used because no public-domain/CC0/CC BY shaded body
+  illustration of this quality was found. Modified versions must stay CC BY-SA 4.0.
+
+female_front_3d-shaded_Goran_tek-en.svg
+  Source file: File:Female_front_3d-shaded_human_illustration.svg
+  License page: https://commons.wikimedia.org/wiki/File:Female_front_3d-shaded_human_illustration.svg
+  Author: Goran_tek-en
+  License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  Notes: SHARE-ALIKE, see above.
+
+male_template_Haggstrom.svg
+  Source file: File:Adult_male_diagram_template.svg
+  License page: https://commons.wikimedia.org/wiki/File:Adult_male_diagram_template.svg
+  Author: Mikael Häggström
+  License: Public domain
+  Notes: Inkscape template; body outline with organ layers and placeholder text labels.
+
+female_template_Haggstrom.svg
+  Source file: File:Female_shadow_template.svg
+  License page: https://commons.wikimedia.org/wiki/File:Female_shadow_template.svg
+  Author: Mikael Häggström
+  License: Public domain
+  Notes: Inkscape template; body outline with organ layers and placeholder text labels.
+
+Suggested attribution line for the CC BY-SA files:
+  "Human body illustrations by Goran_tek-en, Wikimedia Commons, CC BY-SA 4.0"
+
+==========================================================================
+3d_human/
+==========================================================================
+
+Male_Adult_01/  (Male_Adult_01.fbx, m002_*_color.png, Male_Adult_01_preview.png)
+Female_Adult_01/ (Female_Adult_01.fbx, f001_*_color.png, Female_Adult_01_preview.png)
+  Source: Microsoft Rocketbox Avatar Library
+    https://github.com/microsoft/Microsoft-Rocketbox
+    Assets/Avatars/Adults/Male_Adult_01 and Assets/Avatars/Adults/Female_Adult_01
+  License page: https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md
+  Author: Microsoft (Rocketbox avatars)
+  License: MIT License, "Copyright (c) 2020 Microsoft" (full text in 3d_human/Rocketbox_LICENSE.txt)
+  Notes: MIT is permissive (attribution = keep the copyright + license notice).
+  It is not one of PD/CC0/CC BY but is equivalent in effect to CC BY.
+  Modification: original 2048px TGA textures were converted to 1024px PNG
+  (*_body_color, *_head_color, *_opacity_color). The FBX files still refer to
+  the original .tga names, so reassign the textures after import.
