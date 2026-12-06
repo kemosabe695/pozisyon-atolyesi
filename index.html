@@ -147,6 +147,21 @@ p{margin:6px 0}
  .p3d{grid-area:s;height:48vh}.pimg{grid-area:i;height:40vh}.ctlp{grid-area:c;align-self:start}
 }
 @media(max-width:700px){.qw{grid-template-columns:minmax(0,1fr)}}
+/* telefonda çekim ekranı: tek satır araç çubuğu, daha küçük 3D, görüntü ekrana sığsın */
+@media(max-width:899px){
+ .p3d{height:min(40vh,400px)}
+ .tools{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:5px;padding-bottom:2px}
+ .tools::-webkit-scrollbar{display:none}
+ .tools .tb,.tools .seg{flex:none}
+ .tools .tb{min-height:34px;padding:4px 9px;font-size:13px}
+ .tools .seg{padding:2px;border-radius:10px;background:rgba(24,28,33,.92)}
+ .tools .seg button{min-height:30px;padding:4px 9px;font-size:13px}
+ .sel{top:50px}
+ .pimg{height:min(44vh,460px)}
+}
+.hint{transition:opacity .6s}.hint.off{opacity:0}
+.okflash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);background:rgba(20,60,38,.92);border:2px solid var(--ok);color:#dfffe9;font-weight:700;font-size:20px;padding:12px 20px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:5;white-space:nowrap}
+.okflash.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -158,7 +173,7 @@ p{margin:6px 0}
 </header>
 
 <nav id="drawer" aria-label="Ana menü">
- <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.8.4 taslak</span></div>
+ <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.8.5 taslak</span></div>
  <button class="di" data-go="home">Ana ekran (bölge seç)</button>
  <button class="di" data-go="quiz">Quiz <small>8 soru</small></button>
  <button class="di" data-go="prog">İlerleme</button>
@@ -185,7 +200,7 @@ p{margin:6px 0}
    <div class="zoom"><button class="tb" id="z3p" aria-label="Yakınlaştır">+</button><button class="tb" id="z3m" aria-label="Uzaklaştır">−</button></div>
    <div class="hint" id="hint3d">Tüpe ya da hastaya dokun, sonra sürükle · boş yerde sürükle: dön · +/−: omza yaklaş</div>
   </div>
-  <div class="panel pimg" id="pimg"><canvas id="cimg"></canvas>
+  <div class="panel pimg" id="pimg"><canvas id="cimg"></canvas><div class="okflash" id="okFlash">✓ Doğru pozisyon</div>
    <div class="zoom"><button class="tb" id="zip" aria-label="Görüntüyü yakınlaştır">+</button><button class="tb" id="zim" aria-label="Görüntüyü uzaklaştır">−</button></div>
   </div>
   <div class="panel ctlp"><div class="ctl">
@@ -265,7 +280,7 @@ let ENH=ld('enh',true),LOOK=ld('look','out'),TMODE=ld('tmode','par'),Q=ld('q',1)
 // Arayüz Türkçe yazılır; İngilizce seçiliyse ekrana gelen her metin bu sözlük ve kurallarla çevrilir.
 // Çekim adımları ve "yakında" çekim adları içerik olarak sonra çevrilecek.
 const EN={
-'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.8.4 taslak':'Radiographic positioning practice · v0.8.4 draft',
+'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.8.5 taslak':'Radiographic positioning practice · v0.8.5 draft',
 'Ana ekran (bölge seç)':'Home (choose region)','Quiz':'Quiz','8 soru':'8 questions','İlerleme':'Progress','Premium':'Premium','taslak':'draft',
 'Ayarlar':'Settings','Hakkında ve kaynaklar':'About and sources','Hakkında':'About','Gizlilik ve koşullar':'Privacy and terms','Nasıl kullanılır?':'How to use',
 'Çalışmak istediğin bölgeye dokun.':'Tap the region you want to practise.','Erkek':'Male','Kadın':'Female','Dış':'Outer','Saydam':'See-through','Kemik':'Bone',
@@ -319,7 +334,7 @@ const EN={
 'Doğru pozisyonu göster':'Show correct position','Şimdi sen dene':'Now you try','Kontrol et':'Check','Baştan başla':'Start over',
 'Hasta anatomik duruşta.':'Patient is in anatomical position. Position for','için konumlandır, sonra kontrol et. Takılırsan "Rehber"e bak.':', then check. If stuck, see "Guide".',
 'Mükemmel. Görüntüyü hedefle karşılaştır.':'Perfect. Compare the image with the target.','"Hedef (hayalet)" ile doğru pozu görebilirsin.':'Use "Target (ghost)" to see the correct pose.',
-'Tüp açısı uygun (dik)':'Tube angle OK (perpendicular)','Yukarı':'Up','Aşağı':'Down','Kol iç':'Arm int.','Kol dış':'Arm ext.',
+'Tüp açısı uygun (dik)':'Tube angle OK (perpendicular)','✓ Doğru pozisyon':'✓ Correct position','Yukarı':'Up','Aşağı':'Down','Kol iç':'Arm int.','Kol dış':'Arm ext.',
 'Hasta seçili: sağa-sola sürükle = döndür.':'Patient selected: drag left-right to rotate.','Tüp seçili: sürükle ya da tuşlarla taşı.':'Tube selected: drag or use the buttons.',
 'Açı sabit':'Fixed angle','Omza kilitli':'Locked to shoulder','Bu cihaz WebGL desteklemiyor.':'This device does not support WebGL.','temsili fantom':'simple phantom',
 'Omuz AP – dış rotasyon':'Shoulder AP – external rotation','Omuz AP – iç rotasyon':'Shoulder AP – internal rotation','Omuz Grashey (AP oblik)':'Shoulder Grashey (AP oblique)','Omuz skapular Y (PA oblik)':'Shoulder scapular Y (PA oblique)',
@@ -834,11 +849,15 @@ function check(){
  const sc=Math.round(it.filter(i=>i.ok).length/it.length*100);
  const r=prog[cur]||{best:0,n:0};r.n++;r.best=Math.max(r.best,sc);r.last=sc;prog[cur]=r;sv('prog',prog);
  $('#fbBox').innerHTML=`<div class="row" style="align-items:center;gap:14px;margin-top:10px"><span class="score" style="color:${sc===100?'var(--ok)':sc>=67?'var(--warn)':'var(--bad)'}">${sc}%</span><span class="mut">En iyi: ${r.best}% · ${r.n}. deneme<br>${sc===100?'Mükemmel. Görüntüyü hedefle karşılaştır.':'"Hedef (hayalet)" ile doğru pozu görebilirsin.'}</span></div><ul class="fb">${it.map(i=>`<li class="${i.ok?'ok':'bad'}">${i.txt}</li>`).join('')}</ul>`;
+ if(sc===100)okFlash();
 }
 
 /* ---------- 3D ---------- */
 let S3=null,threeLoading=false;
-function openExam(){
+function okFlash(){const f=$('#okFlash');f.classList.add('on');$('#pimg').scrollIntoView({behavior:'smooth',block:'nearest'});clearTimeout(okFlash.t);okFlash.t=setTimeout(()=>f.classList.remove('on'),2200)}
+function hintShow(){const h=$('#hint3d');h.classList.remove('off');clearTimeout(hintShow.t);hintShow.t=setTimeout(()=>h.classList.add('off'),6000)}
+$('#c3d').addEventListener('pointerdown',()=>$('#hint3d').classList.add('off'));
+function openExam(){hintShow();
  $('#ttl').textContent=PROJ[cur].name;tgtKey='';IZ.z=1;IZ.x=IZ.y=0;
  Object.assign(P,ANAT,{det:PROJ[cur].det});ghost=false;
  setMode(mode);loadCT();
