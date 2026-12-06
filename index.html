@@ -158,7 +158,7 @@ p{margin:6px 0}
 </header>
 
 <nav id="drawer" aria-label="Ana menü">
- <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.8.3 taslak</span></div>
+ <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.8.4 taslak</span></div>
  <button class="di" data-go="home">Ana ekran (bölge seç)</button>
  <button class="di" data-go="quiz">Quiz <small>8 soru</small></button>
  <button class="di" data-go="prog">İlerleme</button>
@@ -214,9 +214,10 @@ p{margin:6px 0}
 
 <section class="view" id="vPrem" hidden>
  <h1>Premium (taslak)</h1>
- <p class="mut">Ödeme henüz yok. Bu sayfa planlanan ücretsiz/premium ayrımını göstermek için.</p>
- <div class="box"><h2 style="margin-top:0">Ücretsiz</h2><p>Her bölgeden temel projeksiyonlar, Pratik ve Rehber, günlük quiz.</p></div>
- <div class="box"><h2 style="margin-top:0">Premium</h2><p>Tüm projeksiyonlar (ör. aksiller omuz), sınırsız quiz, ayrıntılı istatistik, reklamsız kullanım, çevrimdışı mod.</p></div>
+ <p class="mut">Ödeme henüz yok. Bu sayfa planlanan ücretsiz/premium ayrımını gösteriyor.</p>
+ <div class="box" id="premState"></div>
+ <div class="box"><table class="tbl" id="premT"></table></div>
+ <div class="box"><h2 style="margin-top:0">Test</h2><p class="mut">Geliştirme için: premium özelliklerini ödemesiz açıp kapatır. Yayında bu düğme kalkacak.</p><button class="btn sec" id="premTest"></button></div>
 </section>
 
 <section class="view" id="vSet" hidden>
@@ -264,7 +265,7 @@ let ENH=ld('enh',true),LOOK=ld('look','out'),TMODE=ld('tmode','par'),Q=ld('q',1)
 // Arayüz Türkçe yazılır; İngilizce seçiliyse ekrana gelen her metin bu sözlük ve kurallarla çevrilir.
 // Çekim adımları ve "yakında" çekim adları içerik olarak sonra çevrilecek.
 const EN={
-'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.8.3 taslak':'Radiographic positioning practice · v0.8.3 draft',
+'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.8.4 taslak':'Radiographic positioning practice · v0.8.4 draft',
 'Ana ekran (bölge seç)':'Home (choose region)','Quiz':'Quiz','8 soru':'8 questions','İlerleme':'Progress','Premium':'Premium','taslak':'draft',
 'Ayarlar':'Settings','Hakkında ve kaynaklar':'About and sources','Hakkında':'About','Gizlilik ve koşullar':'Privacy and terms','Nasıl kullanılır?':'How to use',
 'Çalışmak istediğin bölgeye dokun.':'Tap the region you want to practise.','Erkek':'Male','Kadın':'Female','Dış':'Outer','Saydam':'See-through','Kemik':'Bone',
@@ -281,7 +282,13 @@ const EN={
 'Bu cihazda saklanır. Hesap ve eşitleme ileride gelecek.':'Stored on this device. Accounts and sync will come later.',
 'Çekim':'View','En iyi':'Best','Deneme':'Attempts','Quiz (en iyi)':'Quiz (best)','Uygulamadaki çekimler':'Views in the app','Bölge':'Region','Hazır çekim':'Ready','Toplam':'Total','İstek listem':'My wish list',
 'Boş. "Yakında" etiketli bir çekime dokunup ekleyebilirsin.':'Empty. Tap a view marked "coming soon" to add it.',
-'Premium (taslak)':'Premium (draft)','Ödeme henüz yok. Bu sayfa planlanan ücretsiz/premium ayrımını göstermek için.':'No payments yet. This page shows the planned free/premium split.',
+'Premium (taslak)':'Premium (draft)','Ödeme henüz yok. Bu sayfa planlanan ücretsiz/premium ayrımını gösteriyor.':'No payments yet. This page shows the planned free/premium split.',
+'Her bölgeden temel projeksiyonlar':'Basic projections for every region','Pratik ve Rehber modu':'Practice and Guide modes','Günde 1 tur':'1 round a day','Sınırsız':'Unlimited',
+'Tüm projeksiyonlar (ör. omuz aksiller)':'All projections (e.g. shoulder axillary)','Ayrıntılı istatistik':'Detailed statistics','Reklamsız':'No ads','Çevrimdışı tüm bölgeler':'All regions offline',
+'Premium açık':'Premium on','test':'test','Kilitli çekimler açıldı.':'Locked views are unlocked.','Ücretsiz sürümdesin':'You are on the free version',
+'Kilitli çekimler kilit simgesi ve "premium" etiketiyle görünür.':'Locked views show a lock icon and a "premium" tag.','Test':'Test',
+'Geliştirme için: premium özelliklerini ödemesiz açıp kapatır. Yayında bu düğme kalkacak.':'For development: turns premium features on/off without payment. This button will be removed at release.',
+'Test: premiumu kapat':'Test: turn premium off','Test: premiumu aç':'Test: turn premium on',
 'Ücretsiz':'Free','Her bölgeden temel projeksiyonlar, Pratik ve Rehber, günlük quiz.':'Basic projections for every region, Practice and Guide, daily quiz.',
 'Tüm projeksiyonlar (ör. aksiller omuz), sınırsız quiz, ayrıntılı istatistik, reklamsız kullanım, çevrimdışı mod.':'All projections (e.g. axillary shoulder), unlimited quiz, detailed stats, no ads, offline mode.',
 'Hasta anatomisi':'Patient anatomy','Görüntü kalitesi':'Image quality','Telefon ısınır ya da takılırsa "Düşük" seç.':'Choose "Low" if your phone gets hot or stutters.',
@@ -402,6 +409,14 @@ let cur='apExt', mode='practice', view='home', setup=ld('setup','erect'), ghost=
 const ANAT={face:'AP',rot:0,arm:45,tube:0,cx:0,cy:0,sid:100};
 const P={...ANAT,det:'land'};
 const prog=ld('prog',{});
+/* ---------- PREMIUM (yer tutucu; ödeme yok) ---------- */
+let PREM=ld('prem',false);
+const isPrem=()=>PREM;
+const PREMF=[['Her bölgeden temel projeksiyonlar',1,1],['Pratik ve Rehber modu',1,1],['Quiz','Günde 1 tur','Sınırsız'],['Tüm projeksiyonlar (ör. omuz aksiller)',0,1],['Ayrıntılı istatistik',0,1],['Reklamsız',0,1],['Çevrimdışı tüm bölgeler',0,1]];
+function renderPrem(){const ck=v=>v===1?'✓':v===0?'–':v;
+ $('#premState').innerHTML=PREM?'<h2 style="margin-top:0">Premium açık <span class="tag pre">test</span></h2><p>Kilitli çekimler açıldı.</p>':'<h2 style="margin-top:0">Ücretsiz sürümdesin</h2><p>Kilitli çekimler kilit simgesi ve "premium" etiketiyle görünür.</p>';
+ $('#premT').innerHTML='<tr><th></th><th style="text-align:right">Ücretsiz</th><th style="text-align:right">Premium</th></tr>'+PREMF.map(([n,a,b])=>`<tr><td>${n}</td><td class="n">${ck(a)}</td><td class="n">${ck(b)}</td></tr>`).join('');
+ $('#premTest').textContent=PREM?'Test: premiumu kapat':'Test: premiumu aç'}
 
 /* ---------- NAV ---------- */
 const views={home:'#vHome',exam:'#vExam',quiz:'#vQuiz',prog:'#vProg',prem:'#vPrem',set:'#vSet',about:'#vAbout',soon:'#vSoon',legal:'#vLegal'};
@@ -411,7 +426,7 @@ function go(v){
  $('#backBtn').hidden=v==='home'; $('#menuBtn').hidden=v!=='home';
  $('#ttl').textContent=v==='exam'?PROJ[cur].name:titles[v];
  drawer(false); sheet(false); window.scrollTo(0,0);
- if(v==='exam') openExam(); if(v==='quiz') startQuiz(); if(v==='prog') renderProg(); if(v==='home') drawFig();
+ if(v==='exam') openExam(); if(v==='quiz') startQuiz(); if(v==='prog') renderProg(); if(v==='prem') renderPrem(); if(v==='home') drawFig();
 }
 function drawer(on){$('#drawer').classList.toggle('on',on);$('#scrim').classList.toggle('on',on)}
 function sheet(on){$('#sheet').classList.toggle('on',on);$('#scrim').classList.toggle('on',on)}
@@ -424,6 +439,7 @@ $$('[data-go2]').forEach(b=>b.onclick=()=>go(b.dataset.go2));
 let soonName='';const wish=ld('wish',[]);
 function soonBtn(){const on=wish.includes(soonName);$('#soonVote').textContent=on?'İstek listemden çıkar':'Bu çekimi istiyorum';$('#soonMsg').textContent=on?'İstek listende (İlerleme sayfasında görünür).':''}
 function openSoon(name,reg){soonName=name;go('soon');$('#soonT').textContent=name;$('#soonReg').textContent='Bölge: '+reg;soonBtn()}
+$('#premTest').onclick=()=>{PREM=!PREM;sv('prem',PREM);renderPrem()};
 $('#soonVote').onclick=()=>{const i=wish.indexOf(soonName);if(i<0)wish.push(soonName);else wish.splice(i,1);sv('wish',wish);soonBtn()};
 
 /* ---------- HOME: 2D figür ---------- */
@@ -499,7 +515,7 @@ function openSub(k,i,back){const s=REG[k].subs[i];
  $('#shT').textContent=s.n+(s.live?' (sağ)':'');$('#shBack').hidden=!back;
  let h='';
  if(s.live)h=s.live.map(id=>{const b=prog[id],p=PROJ[id];return `<button class="pj" data-p="${id}"><span class="n">${p.name.replace(/^Omuz /,'')}<small>${b?'En iyi pratik puanı: '+b.best+'%':'Henüz denenmedi'}</small></span><span class="tag free">ücretsiz</span></button>`}).join('');
- if(s.pre)h+=s.pre.map(n=>`<button class="pj" data-lock="1">${lockSvg}<span class="n">${n}<small>Premium ile açılacak</small></span><span class="tag pre">premium</span></button>`).join('');
+ if(s.pre)h+=s.pre.map(n=>isPrem()?`<button class="pj" data-soon="1"><span class="n">${n}<small>Hazırlanıyor</small></span><span class="tag pre">premium</span></button>`:`<button class="pj" data-lock="1">${lockSvg}<span class="n">${n}<small>Premium ile açılacak</small></span><span class="tag pre">premium</span></button>`).join('');
  if(s.p)h+=s.p.map(n=>`<button class="pj" data-soon="1"><span class="n">${n}<small>Hazırlanıyor</small></span><span class="tag soon">yakında</span></button>`).join('');
  $('#shL').innerHTML=h;
  $$('#shL [data-p]').forEach(b=>b.onclick=()=>{cur=b.dataset.p;mode='practice';go('exam')});
@@ -1133,7 +1149,7 @@ $$('#segEnh button').forEach(b=>b.onclick=()=>{ENH=b.dataset.v==='1';sv('enh',EN
 function setUI(){$$('#segEnh button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===ENH));$$('#segQ button').forEach(b=>b.classList.toggle('on',+b.dataset.v===Q));$$('#segLang button').forEach(b=>b.classList.toggle('on',b.dataset.v===LANG))}
 $$('#segQ button').forEach(b=>b.onclick=()=>{Q=+b.dataset.v;sv('q',Q);setUI();tgtKey=''});
 $$('#segLang button').forEach(b=>b.onclick=()=>{if(b.dataset.v===LANG)return;LANG=b.dataset.v;sv('lang',LANG);if(LANG==='tr'){location.reload();return}setUI();drawFig();langApply()});setUI();
-$('#reset').onclick=()=>{for(const k in prog)delete prog[k];sv('prog',prog);sv('qbest',0);$('#resetMsg').textContent=T('Silindi.')};
+$('#reset').onclick=()=>{for(const k in prog)delete prog[k];sv('prog',prog);sv('qbest',0);wish.length=0;sv('wish',wish);$('#resetMsg').textContent=T('Silindi.')};
 /* ---------- İLK AÇILIŞ TANITIMI ---------- */
 const INTRO=[
  {i:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11h8M12 15l-3 6M12 15l3 6"/>',t:'Bölgeni seç',b:'<p>Ana ekrandaki figürde çalışmak istediğin bölgeye dokun. Yanıp sönen noktalarda hazır çekimler var.</p><p class="mut">Erkek/Kadın ve Dış/Saydam/Kemik düğmeleriyle figürü değiştirebilirsin.</p>'},
