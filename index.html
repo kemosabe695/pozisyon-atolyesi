@@ -182,7 +182,7 @@ p{margin:6px 0}
 </header>
 
 <nav id="drawer" aria-label="Ana menü">
- <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.9.1 taslak</span></div>
+ <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.9.2 taslak</span></div>
  <button class="di" data-go="home">Ana ekran (bölge seç)</button>
  <button class="di" data-go="quiz">Quiz <small>8 soru</small></button>
  <button class="di" data-go="prog">İlerleme</button>
@@ -289,7 +289,7 @@ let ENH=ld('enh',true),LOOK=ld('look','out'),TMODE=ld('tmode','par'),Q=ld('q',1)
 // Arayüz Türkçe yazılır; İngilizce seçiliyse ekrana gelen her metin bu sözlük ve kurallarla çevrilir.
 // Çekim adımları ve "yakında" çekim adları içerik olarak sonra çevrilecek.
 const EN={
-'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.9.1 taslak':'Radiographic positioning practice · v0.9.1 draft',
+'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.9.2 taslak':'Radiographic positioning practice · v0.9.2 draft',
 'Ana ekran (bölge seç)':'Home (choose region)','Quiz':'Quiz','8 soru':'8 questions','İlerleme':'Progress','Premium':'Premium','taslak':'draft',
 'Ayarlar':'Settings','Hakkında ve kaynaklar':'About and sources','Hakkında':'About','Gizlilik ve koşullar':'Privacy and terms','Nasıl kullanılır?':'How to use',
 'Çalışmak istediğin bölgeye dokun.':'Tap the region you want to practise.','Bölge seç':'Choose a region','Hazır':'Ready','Erkek':'Male','Kadın':'Female','Dış':'Outer','Saydam':'See-through','Kemik':'Bone',
@@ -557,7 +557,7 @@ function openSub(k,i,back){const s=REG[k].subs[i];
  if(s.pre)h+=s.pre.map(n=>isPrem()?`<button class="pj" data-soon="1"><span class="n">${n}<small>Hazırlanıyor</small></span><span class="tag pre">premium</span></button>`:`<button class="pj" data-lock="1">${lockSvg}<span class="n">${n}<small>Premium ile açılacak</small></span><span class="tag pre">premium</span></button>`).join('');
  if(s.p)h+=s.p.map(n=>`<button class="pj" data-soon="1"><span class="n">${n}<small>Hazırlanıyor</small></span><span class="tag soon">yakında</span></button>`).join('');
  $('#shL').innerHTML=h;
- $$('#shL [data-p]').forEach(b=>b.onclick=()=>{cur=b.dataset.p;mode='practice';go('exam')});
+ $$('#shL [data-p]').forEach(b=>b.onclick=()=>{cur=b.dataset.p;mode='guide';go('exam')});
  $$('#shL [data-lock]').forEach(b=>b.onclick=()=>go('prem'));
  $$('#shL [data-soon]').forEach(b=>b.onclick=()=>openSoon(b.querySelector('.n').firstChild.textContent,regName(k)+' › '+s.n));
  sheet(true);
@@ -899,7 +899,7 @@ function hintShow(){const h=$('#hint3d');h.classList.remove('off');clearTimeout(
 $('#c3d').addEventListener('pointerdown',()=>$('#hint3d').classList.add('off'));
 function openExam(){hintShow();
  $('#ttl').textContent=PROJ[cur].name;tgtKey='';IZ.z=1;IZ.x=IZ.y=0;
- Object.assign(P,ANAT,{det:PROJ[cur].det});ghost=false;
+ Object.assign(P,ANAT,{det:PROJ[cur].det});if(mode==='guide')Object.assign(P,tgt(cur),{det:PROJ[cur].det});ghost=false;
  setMode(mode);loadCT();
  if(window.THREE){if(!S3)S3=make3D();S3.select(null);S3.camReset();S3.resize();sync(false);return}
  if(threeLoading)return;threeLoading=true;
@@ -1124,7 +1124,7 @@ function make3D(){
  function draw(){rd.render(sc,cam)}
  function pose(O,I,b,p,g){O.position.set(...g.T);O.rotation.set(0,g.beta,0);I.position.set(-g.C[0],-g.C[1],-g.C[2]);
   const ch=RG()==='chest';b.g.position.set(ch?-KC[0]:0,ch?-KC[1]:0,ch?-KC[2]:0);
-  if(b.human){const pz=ch?(PROJ[cur].pose||'hips'):'side';b.setPose(pz);b.setArm(p.arm);return}b.hand.rotation.y=-2*p.arm*D2R;b.epi.rotation.y=(45-p.arm)*D2R}
+  if(b.human){const T0=PROJ[cur].t,near=p.face===T0.face&&Math.abs(p.rot-T0.rot)<=30,pz=ch&&near?(PROJ[cur].pose||'hips'):'side';b.setPose(pz);b.setArm(p.arm);return}b.hand.rotation.y=-2*p.arm*D2R;b.epi.rotation.y=(45-p.arm)*D2R}
  function anchorOff(g,tab){ // hasta merkezini dünyada sabitle
   const A=(RG()==='chest'?new T3.Vector3(0,-13,1):new T3.Vector3(17,-20,1)).sub(V(g.C)).applyAxisAngle(Y,g.beta).add(V(g.T));
   if(!tab)return new T3.Vector3(-A.x,141+P.cy,-A.z);
