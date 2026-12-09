@@ -182,7 +182,7 @@ p{margin:6px 0}
 </header>
 
 <nav id="drawer" aria-label="Ana menü">
- <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.11 taslak</span></div>
+ <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.12 taslak</span></div>
  <button class="di" data-go="home">Ana ekran (bölge seç)</button>
  <button class="di" data-go="quiz">Quiz <small>8 soru</small></button>
  <button class="di" data-go="prog">İlerleme</button>
@@ -289,7 +289,7 @@ let ENH=ld('enh',true),LOOK=ld('look','out'),TMODE=ld('tmode','par'),Q=ld('q',1)
 // Arayüz Türkçe yazılır; İngilizce seçiliyse ekrana gelen her metin bu sözlük ve kurallarla çevrilir.
 // Çekim adımları ve "yakında" çekim adları içerik olarak sonra çevrilecek.
 const EN={
-'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.11 taslak':'Radiographic positioning practice · v0.11 draft',
+'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.12 taslak':'Radiographic positioning practice · v0.12 draft',
 'Ana ekran (bölge seç)':'Home (choose region)','Quiz':'Quiz','8 soru':'8 questions','İlerleme':'Progress','Premium':'Premium','taslak':'draft',
 'Ayarlar':'Settings','Hakkında ve kaynaklar':'About and sources','Hakkında':'About','Gizlilik ve koşullar':'Privacy and terms','Nasıl kullanılır?':'How to use',
 'Çalışmak istediğin bölgeye dokun.':'Tap the region you want to practise.','Bölge seç':'Choose a region','Hazır':'Ready','Erkek':'Male','Kadın':'Female','Dış':'Outer','Saydam':'See-through','Kemik':'Bone',
@@ -346,7 +346,7 @@ const EN={
 'Tüp açısı uygun (dik)':'Tube angle OK (perpendicular)','Sol taraf çekimleri hazırlanıyor. Şu an yalnızca sağ taraf için gerçek BT verisi var.':'Left-side views are in preparation. Real CT data is currently available for the right side only.','Sağ tarafla çalış':'Practise on the right side','Aynı çekimler, hastanın sağ tarafı':'Same views, patient\'s right side','✓ Doğru pozisyon':'✓ Correct position','Yukarı':'Up','Aşağı':'Down','Kol iç':'Arm int.','Kol dış':'Arm ext.',
 'Hasta seçili: sağa-sola sürükle = döndür.':'Patient selected: drag left-right to rotate.','Tüp seçili: sürükle ya da tuşlarla taşı.':'Tube selected: drag or use the buttons.',
 'Açı sabit':'Fixed angle','Omza kilitli':'Locked to shoulder','Bu cihaz WebGL desteklemiyor.':'This device does not support WebGL.','temsili fantom':'simple phantom',
-'Omuz AP – dış rotasyon':'Shoulder AP – external rotation','Akciğer PA':'Chest PA','Akciğer sol lateral':'Chest left lateral','Omuz aksiller (inferosuperior)':'Shoulder axillary (inferosuperior)','Aksiller':'Axillary','Klavikula AP':'Clavicle AP','Klavikula AP aksiyel':'Clavicle AP axial','Klavikula aks.':'Clavicle ax.','AC eklem bilateral AP':'AC joints bilateral AP','AC bilateral':'AC bilateral','Skapula AP':'Scapula AP','Skapula lateral (PA oblik)':'Scapula lateral (PA oblique)','Skapula lat.':'Scapula lat.','Kol abdüksiyonu':'Arm abduction','kol yanda (0°)':'arm at side (0°)','Kolu kaldır':'Raise arm','Kolu indir':'Lower arm','aksiller (inferosuperior)':'axillary (inferosuperior)','Klavikula':'Clavicle','Akromiyoklaviküler eklem':'Acromioclavicular joint','Skapula':'Scapula','Akciğer lat.':'Chest lat.','Akciğer AP (yatak başı)':'Chest AP (bedside)','Lateral dekübitus':'Lateral decubitus',
+'Omuz AP – dış rotasyon':'Shoulder AP – external rotation','Akciğer PA':'Chest PA','Akciğer sol lateral':'Chest left lateral','Akciğer AP (yatak başı)':'Chest AP (bedside)','Akciğer AP':'Chest AP','Akciğer lateral dekübitus (AP)':'Chest lateral decubitus (AP)','Dekübitus':'Decubitus','Kaburga AP (diyafram üstü)':'Ribs AP (above diaphragm)','Kaburga AP':'Ribs AP','Kaburga oblik (aksiller, RPO)':'Ribs oblique (axillary, RPO)','Kaburga obl.':'Ribs obl.','Sternum RAO oblik':'Sternum RAO oblique','Sternum lateral':'Sternum lateral','Sternum lat.':'Sternum lat.','Torakal vertebra AP':'Thoracic spine AP','Torakal AP':'Thoracic AP','Torakal vertebra lateral':'Thoracic spine lateral','Torakal lat.':'Thoracic lat.','Kaburgalar':'Ribs','Torakal vertebra':'Thoracic spine','Omuz aksiller (inferosuperior)':'Shoulder axillary (inferosuperior)','Aksiller':'Axillary','Klavikula AP':'Clavicle AP','Klavikula AP aksiyel':'Clavicle AP axial','Klavikula aks.':'Clavicle ax.','AC eklem bilateral AP':'AC joints bilateral AP','AC bilateral':'AC bilateral','Skapula AP':'Scapula AP','Skapula lateral (PA oblik)':'Scapula lateral (PA oblique)','Skapula lat.':'Scapula lat.','Kol abdüksiyonu':'Arm abduction','kol yanda (0°)':'arm at side (0°)','Kolu kaldır':'Raise arm','Kolu indir':'Lower arm','aksiller (inferosuperior)':'axillary (inferosuperior)','Klavikula':'Clavicle','Akromiyoklaviküler eklem':'Acromioclavicular joint','Skapula':'Scapula','Akciğer lat.':'Chest lat.','Akciğer AP (yatak başı)':'Chest AP (bedside)','Lateral dekübitus':'Lateral decubitus',
 'dedektör ortasında':'centred on detector','karina hizası':'level of carina','fazla yana':'too far sideways','Omuz AP – iç rotasyon':'Shoulder AP – internal rotation','Omuz Grashey (AP oblik)':'Shoulder Grashey (AP oblique)','Omuz skapular Y (PA oblik)':'Shoulder scapular Y (PA oblique)',
 'AP – dış rotasyon':'AP – external rotation','AP – iç rotasyon':'AP – internal rotation','Grashey (AP oblik)':'Grashey (AP oblique)','skapular Y (PA oblik)':'scapular Y (PA oblique)',
 'AP dış rot.':'AP ext. rot.','AP iç rot.':'AP int. rot.','Skapular Y':'Scapular Y',
@@ -951,7 +951,7 @@ function check(){
  const ch=pj.reg==='chest';
  const da=P.arm-t.arm;const an=t.arm>10?'dış':t.arm<-10?'iç':'nötr';if(!ch&&tl.arm<999)add(Math.abs(da)<=tl.arm,Math.abs(da)<=tl.arm?`Kol rotasyonu uygun (${an})`:`Kol rotasyonu ${sg(da)}°: kol ${an} rotasyonda olmalı`);
  if(!ch){const db=(P.abd||0)-t.abd,tb=tl.abd||20;add(Math.abs(db)<=tb,Math.abs(db)<=tb?`Kol abdüksiyonu uygun (${P.abd||0}°)`:`Kol abdüksiyonu ${P.abd||0}°: ${t.abd?t.abd+'° olmalı':'kol yanda olmalı'}`)}
- const dt=P.tube-t.tube,tn=pj.ax?(t.tube?t.tube+'° öne':'yatay'):t.tube?t.tube+'° kranial':'dik';add(Math.abs(dt)<=tl.tube,Math.abs(dt)<=tl.tube?`Tüp açısı uygun (${tn})`:`Tüp açısı ${P.tube}°: ışın ${tn} olmalı`);
+ const dt=P.tube-t.tube,tn=pj.ax?(t.tube?t.tube+'° öne':'yatay'):t.tube>0?t.tube+'° kranial':t.tube<0?(-t.tube)+'° kaudal':'dik';add(Math.abs(dt)<=tl.tube,Math.abs(dt)<=tl.tube?`Tüp açısı uygun (${tn})`:`Tüp açısı ${P.tube}°: ışın ${tn} olmalı`);
  const dx=P.cx-t.cx,dy=P.cy-t.cy,dd=Math.hypot(dx,dy);
  add(dd<=tl.c,dd<=tl.c?`Merkezleme uygun (${dd.toFixed(1)} cm sapma)`:`Merkez ışın ${[Math.abs(dx)>=.5?Math.abs(dx).toFixed(1)+' cm '+(ch?'fazla yana':dx>0?'fazla medial':'fazla lateral'):'',Math.abs(dy)>=.5?Math.abs(dy).toFixed(1)+' cm '+(dy>0?'fazla süperior':'fazla inferior'):''].filter(Boolean).join(', ')}`);
  const so=Math.abs(P.sid-t.sid)<=(t.sid>=150?10:15);add(so,so?`SID ${P.sid} cm uygun`:`SID ${P.sid} cm: bu çekim için ${t.sid} cm civarı olmalı`);
@@ -1067,8 +1067,9 @@ function make3D(){
   const wp=o=>{root.updateMatrixWorld(true);return root.worldToLocal(o.getWorldPosition(new T3.Vector3()))};
   const wq=o=>{root.updateMatrixWorld(true);return o.getWorldQuaternion(new T3.Quaternion())};
   const rotW=(o,q)=>{const pq=wq(o.parent).invert();o.quaternion.copy(pq.multiply(q).multiply(wq(o)))}; // world-space rotation
-  const aim=(o,c,dir)=>{const v=wp(c).sub(wp(o)).normalize();rotW(o,new T3.Quaternion().setFromUnitVectors(v,new T3.Vector3(...dir).normalize()))};
-  const twist=(o,c,ang)=>{const ax=wp(c).sub(wp(o)).normalize();rotW(o,new T3.Quaternion().setFromAxisAngle(ax,ang))};
+  const rotL=(o,q)=>{const W=wq(root);rotW(o,W.clone().multiply(q).multiply(W.clone().invert()))}; // hasta (root) çerçevesinde döndür
+  const aim=(o,c,dir)=>{const v=wp(c).sub(wp(o)).normalize();rotL(o,new T3.Quaternion().setFromUnitVectors(v,new T3.Vector3(...dir).normalize()))};
+  const twist=(o,c,ang)=>{const ax=wp(c).sub(wp(o)).normalize();rotL(o,new T3.Quaternion().setFromAxisAngle(ax,ang))};
   // omuz genişliği: humerus başları arası ~35 cm (BT ile uyum)
   ['R','L'].forEach(s=>{const ua=B(s+'_UpperArm');ua.position.multiplyScalar(.72)});
   const rest={};
@@ -1085,9 +1086,9 @@ function make3D(){
   function setArm(s,deg,abd){const sg=s==='R'?-1:1,ua=B(s+'_UpperArm'),fa=B(s+'_Forearm'),h=B(s+'_Hand');
    ua.quaternion.copy(rest[s].ua);fa.quaternion.copy(rest[s].fa);
    const r=deg*D2R;twist(ua,fa,sg*r);aim(fa,h,[sg*.06,-1,.2]);aim(h,B(s+'_Finger2'),[sg*.03,-1,.2]);twist(fa,h,sg*r);
-   if(abd){const W=wq(root),q=new T3.Quaternion().setFromAxisAngle(new T3.Vector3(0,0,1),sg*abd*D2R);rotW(ua,W.clone().multiply(q).multiply(W.clone().invert()))}}
+   if(abd)rotL(ua,new T3.Quaternion().setFromAxisAngle(new T3.Vector3(0,0,1),sg*abd*D2R))}
   // akciğer duruşları: 'hips' = ellerin sırtı kalçada, dirsekler öne; 'up' = kollar başın üstünde, eller karşı dirseği tutar
-  const ARMP={hips:{ua:[.42,-.82,.38],fa:[-.18,-.5,-.85],h:[-.3,-.9,-.15]},up:{ua:[.2,.98,.02],fa:[-.92,.38,0],h:[-.95,.1,0]}}; // [yana(+), yukarı, öne]
+  const ARMP={hips:{ua:[.42,-.82,.38],fa:[-.18,-.5,-.85],h:[-.3,-.9,-.15]},up:{ua:[-.17,.97,-.12],fa:[-.97,.12,.15],h:[-.75,-.6,.1]}}; // [yana(+), yukarı, öne]
   function setPose(s,kind){const sg=s==='R'?-1:1,ua=B(s+'_UpperArm'),fa=B(s+'_Forearm'),h=B(s+'_Hand'),k=ARMP[kind];
    ua.quaternion.copy(rest[s].ua);fa.quaternion.copy(rest[s].fa);
    const m=v=>[sg*v[0],v[1],v[2]];
