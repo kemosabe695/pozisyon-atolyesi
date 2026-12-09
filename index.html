@@ -182,7 +182,7 @@ p{margin:6px 0}
 </header>
 
 <nav id="drawer" aria-label="Ana menü">
- <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.10 taslak</span></div>
+ <div class="brand">Pozisyon Atölyesi<span>Radyografi pozisyonlama pratiği · v0.11 taslak</span></div>
  <button class="di" data-go="home">Ana ekran (bölge seç)</button>
  <button class="di" data-go="quiz">Quiz <small>8 soru</small></button>
  <button class="di" data-go="prog">İlerleme</button>
@@ -289,7 +289,7 @@ let ENH=ld('enh',true),LOOK=ld('look','out'),TMODE=ld('tmode','par'),Q=ld('q',1)
 // Arayüz Türkçe yazılır; İngilizce seçiliyse ekrana gelen her metin bu sözlük ve kurallarla çevrilir.
 // Çekim adımları ve "yakında" çekim adları içerik olarak sonra çevrilecek.
 const EN={
-'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.10 taslak':'Radiographic positioning practice · v0.10 draft',
+'Pozisyon Atölyesi':'Positioning Workshop','Radyografi pozisyonlama pratiği · v0.11 taslak':'Radiographic positioning practice · v0.11 draft',
 'Ana ekran (bölge seç)':'Home (choose region)','Quiz':'Quiz','8 soru':'8 questions','İlerleme':'Progress','Premium':'Premium','taslak':'draft',
 'Ayarlar':'Settings','Hakkında ve kaynaklar':'About and sources','Hakkında':'About','Gizlilik ve koşullar':'Privacy and terms','Nasıl kullanılır?':'How to use',
 'Çalışmak istediğin bölgeye dokun.':'Tap the region you want to practise.','Bölge seç':'Choose a region','Hazır':'Ready','Erkek':'Male','Kadın':'Female','Dış':'Outer','Saydam':'See-through','Kemik':'Bone',
@@ -412,6 +412,38 @@ const PROJ={
   t:{face:'PA',rot:-90,arm:0,tube:0,cx:0,cy:-4,sid:180},tol:{rot:5,arm:999,tube:5,c:3},
   steps:['Hasta ayakta, sol yanı dedektöre (sol lateral: kalp dedektöre yakın, büyütme az).','Kollar başın üstüne kaldırılır; dirsekler bükülü, eller karşı dirseği tutar.','Orta koronal düzlem dedektörün ortasında; gerçek lateral, öne-arkaya dönme yok.','Merkez ışın dik, orta koronal düzlemde T7 hizasına.','SID 180 cm, derin inspiryumda nefes tutturulur. L markerini koy.'],
   see:'Arka kaburgalar neredeyse üst üste biner (rotasyon yok). Sternum profilde, retrosternal ve retrokardiyak alan açık, iki kostofrenik açı da görüntüde.'},
+ chestAP:{reg:'chest',pose:'side',tab:true,name:'Akciğer AP (yatak başı)',short:'Akciğer AP',det:'land',mk:'R',
+  t:{face:'AP',rot:0,arm:0,tube:-5,cx:0,cy:-4,sid:120},tol:{rot:5,arm:999,tube:5,c:3},
+  steps:['Hasta yatakta sırtüstü ya da yarı oturur (mümkünse dik). Dedektör sırtın altına, düz yerleştirilir.','Omuzlar öne yuvarlanır, kollar yanda; gövde döndürülmez.','Merkez ışın sternumun uzun eksenine dik (yarı oturur hastada genelde 3–5° kaudal), juguler çentiğin 8–10 cm altına (T7).','Mümkün olan en uzun SID (100–180 cm; yatak başında çoğunlukla 100–120 cm).','Derin inspiryumda nefes tutturulur. Hastanın pozisyonu (sırtüstü/yarı oturur) ve AP olduğu görüntüye yazılır.'],
+  see:'Kalp PA\'ya göre daha büyük görünür (AP + kısa SID). Skapulalar akciğer alanlarına biner. Klavikulalar daha yatay ve yukarıda.'},
+ chestDec:{reg:'chest',pose:'up',roll:-90,name:'Akciğer lateral dekübitus (AP)',short:'Dekübitus',det:'land',mk:'R',
+  t:{face:'AP',rot:0,arm:0,tube:0,cx:0,cy:-4,sid:180},tol:{rot:5,arm:999,tube:5,c:3},
+  steps:['Hasta sol yanına yatar (sol lateral dekübitus; sıvı şüphesinde etkilenen taraf aşağı, hava şüphesinde yukarı).','Hastanın altına destek konur ki alttaki akciğer de görüntüye girsin.','Kollar başın üstüne kaldırılır; sırtı dikey dedektöre (AP).','Işın yatay (hava-sıvı seviyesi için şart), T7 hizasına. SID 180 cm.','Çekimden önce hasta en az 5 dakika bu pozisyonda bekler. Marker ve "dekübitus" yazısı konur.'],
+  see:'İki akciğer de apeksten kostofrenik açılara kadar görüntüde. Rotasyon yok (klavikula uçları simetrik). Bu simülasyonda sıvı seviyesi gösterilmez (BT sırtüstü çekildi).'},
+ ribAP:{reg:'chest',pose:'side',name:'Kaburga AP (diyafram üstü)',short:'Kaburga AP',det:'land',mk:'R',
+  t:{face:'AP',rot:0,arm:0,tube:0,cx:0,cy:-4,sid:100},tol:{rot:5,arm:999,tube:5,c:3},
+  steps:['Arka kaburga travmasında AP (sırtı dedektöre), ön kaburga travmasında PA çekilir.','Kollar yanda, omuzlar öne yuvarlanır (skapulalar dışarı).','Dedektör diyafram üstü kaburgalar için üst kenarı omuzların 4 cm üstünde.','Merkez ışın dik, juguler çentiğin 8–10 cm altına (T7). SID 100 cm.','Diyafram üstü kaburgalar için derin inspiryumda, diyafram altı için ekspiryumda nefes tutturulur.'],
+  see:'1–10. arka kaburgalar diyaframın üstünde görülür. Kemik ayrıntısı için akciğer grafisinden daha yüksek kontrast (düşük kVp) kullanılır.'},
+ ribObl:{reg:'chest',pose:'up',name:'Kaburga oblik (aksiller, RPO)',short:'Kaburga obl.',det:'port',mk:'R',
+  t:{face:'AP',rot:45,arm:0,tube:0,cx:-7,cy:-4,sid:100},tol:{rot:7,arm:999,tube:5,c:3.5},
+  steps:['Sağ aksiller kaburgalar için hasta sırtı dedektöre, 45° sağ posterior oblik (RPO): etkilenen taraf dedektöre.','Etkilenen taraftaki kol başın üstüne kaldırılır; diğer el kalçada.','Kaburgaların aksiller kısmı dedektöre paralel hale gelir.','Merkez ışın dik, orta hat ile gövdenin lateral kenarı arasına, T7 hizasına.','SID 100 cm, diyafram üstü için inspiryumda nefes tutturulur.'],
+  see:'Aksiller kaburgalar kendi üstüne binmeden, uzunlamasına görülür. Omurga görüntünün etkilenmeyen tarafına kayar.'},
+ sternRAO:{reg:'chest',pose:'side',name:'Sternum RAO oblik',short:'Sternum RAO',det:'port',dsz:[30,24],mk:'R',
+  t:{face:'PA',rot:18,arm:0,tube:0,cx:2,cy:-5,sid:100},tol:{rot:5,arm:999,tube:5,c:3},
+  steps:['Hasta yüzü dedektöre (PA), 15–20° sağ anterior oblik (RAO): sternum kalp gölgesinin üstüne düşer.','Geniş göğüslü hastada daha az, dar göğüslüde daha fazla rotasyon gerekir.','Kollar yanda.','Merkez ışın dik, sternum ortasına (juguler çentik ile ksifoid arası), orta hattın yaklaşık 2,5 cm solu.','SID 100 cm; yavaş, sığ solunum tekniği akciğer ve kaburgaları bulanıklaştırır.'],
+  see:'Sternum kalp gölgesi içinde, omurgaya binmeden görülür. Manubrium, gövde ve ksifoid tüm uzunluğuyla alanda.'},
+ sternLat:{reg:'chest',pose:'hips',name:'Sternum lateral',short:'Sternum lat.',det:'port',dsz:[30,24],mk:'L',
+  t:{face:'PA',rot:-90,arm:0,tube:0,cx:-9,cy:-5,sid:180},tol:{rot:5,arm:999,tube:5,c:3},
+  steps:['Hasta ayakta, yan durur (sol lateral); gerçek lateral, dönme yok.','Omuzlar ve kollar arkaya çekilir, eller arkada kenetlenir: sternum öne çıkar.','Dedektörün üst kenarı juguler çentiğin 4 cm üstünde.','Merkez ışın dik, sternum ortasına (ön göğüs duvarı).','SID 180 cm (büyütmeyi azaltır). Derin inspiryumda nefes tutturulur.'],
+  see:'Sternum tüm uzunluğuyla profilde, kaburgalar ve omuzlar üstüne binmeden görülür.'},
+ thorAP:{reg:'chest',pose:'side',tab:true,name:'Torakal vertebra AP',short:'Torakal AP',det:'port',mk:'R',
+  t:{face:'AP',rot:0,arm:0,tube:0,cx:0,cy:-4,sid:100},tol:{rot:5,arm:999,tube:5,c:3},
+  steps:['Hasta masada sırtüstü; dizler bükülü (sırt düzleşir). Orta sagittal düzlem masanın ortasında.','Kollar yanda, gövde döndürülmez.','Dedektör üst kenarı omuzların yaklaşık 5 cm üstünde (C7–T12 alanda).','Merkez ışın dik, T7 hizasına (juguler çentik ile ksifoid arası). SID 100 cm.','Ekspiryumda nefes tutturulur. Anot topuk etkisi için katot ayak tarafına.'],
+  see:'T1–T12 orta hatta, spinöz çıkıntılar cisimlerin ortasında (rotasyon yok). İntervertebral aralıklar ve pediküller görülür.'},
+ thorLat:{reg:'chest',pose:'up',name:'Torakal vertebra lateral',short:'Torakal lat.',det:'port',mk:'L',
+  t:{face:'PA',rot:-90,arm:0,tube:0,cx:-4,cy:-4,sid:100},tol:{rot:5,arm:999,tube:5,c:3},
+  steps:['Hasta sol yanı dedektöre (sol lateral); gerçek lateral.','Kollar öne ve yukarı, dirsekler bükülü: kollar omurgadan uzaklaşır.','Merkez ışın dik, T7 hizasına, omurga cisimlerine (sırt yüzeyinin yaklaşık 8–10 cm önü).','SID 100 cm. Ortostatik (yavaş solunum) teknik kaburgaları ve akciğer damarlarını bulanıklaştırır.','Omurga masaya paralel değilse ışına kaudal açı verilir.'],
+  see:'T4–T12 cisimleri ve intervertebral aralıklar açık; arka kaburgalar üst üste biner. Üst torakaller omuzlar nedeniyle zor görülür.'},
  grashey:{name:'Omuz Grashey (AP oblik)',short:'Grashey',det:'land',
   t:{face:'AP',rot:40,arm:0,tube:0,cx:1,cy:0,sid:100},tol:{rot:6,arm:25,tube:5,c:2.5},
   steps:['Hasta sırtı dedektöre.','Gövdeyi etkilenen tarafa doğru 35–45° posterior oblik çevir (sağ omuz için RPO). Skapula dedektöre paralel olur.','Kol hafif abdüksiyonda, nötral rotasyon.','Merkez ışın dik; omzun süperolateral kenarının yaklaşık 5 cm inferior ve medialine (eklem aralığı).','SID 100 cm, nefes tutturulur.'],
@@ -450,7 +482,7 @@ const REG={
  head:{n:'Kafa',en:'Head',subs:[{n:'Kafatası',p:['Kafatası PA (Caldwell)','Kafatası lateral','Towne (AP aksiyel)']},{n:'Paranazal sinüsler',p:['Waters (oksipitomental)','Caldwell','Sinüs lateral']},{n:'Yüz kemikleri',p:['Waters','Nazal kemik lateral']}]},
  neck:{n:'Boyun',en:'Neck',subs:[{n:'Servikal vertebra',p:['Servikal AP','Servikal lateral','Servikal oblik','Ağız açık odontoid (AP)']},{n:'Boyun yumuşak doku',p:['Boyun lateral (yumuşak doku)']}]},
  shoulder:{n:'Omuz',en:'Shoulder',subs:[{n:'Omuz',live:['apExt','apInt','grashey','yview','axial']},{n:'Klavikula',live:['clavAP','clavAx']},{n:'Akromiyoklaviküler eklem',live:['acBil']},{n:'Skapula',live:['scapAP','scapLat']}]},
- chest:{n:'Toraks',en:'Chest',subs:[{n:'Akciğer',live:['chestPA','chestLat'],p:['Akciğer AP (yatak başı)','Lateral dekübitus']},{n:'Kaburgalar',p:['Kaburga AP/PA','Kaburga oblik']},{n:'Sternum',p:['Sternum RAO oblik','Sternum lateral']},{n:'Torakal vertebra',p:['Torakal AP','Torakal lateral']},{n:'Skolyoz',p:['Skolyoz PA (tüm vertebra)','Skolyoz lateral','Bending (eğilme) grafileri']}]},
+ chest:{n:'Toraks',en:'Chest',subs:[{n:'Akciğer',live:['chestPA','chestLat','chestAP','chestDec']},{n:'Kaburgalar',live:['ribAP','ribObl']},{n:'Sternum',live:['sternRAO','sternLat']},{n:'Torakal vertebra',live:['thorAP','thorLat']},{n:'Skolyoz',p:['Skolyoz PA (tüm vertebra)','Skolyoz lateral','Bending (eğilme) grafileri']}]},
  arm:{n:'Kol',en:'Arm',subs:[{n:'Humerus',p:['Humerus AP','Humerus lateral']}]},
  elbow:{n:'Dirsek ve ön kol',en:'Elbow & forearm',subs:[{n:'Dirsek',p:['Dirsek AP','Dirsek lateral','Dirsek oblik']},{n:'Ön kol',p:['Ön kol AP','Ön kol lateral']}]},
  hand:{n:'El ve el bileği',en:'Hand & wrist',subs:[{n:'El',p:['El PA','El oblik','El lateral']},{n:'El bileği',p:['El bileği PA','El bileği lateral','Skafoid (ulnar deviasyon)']},{n:'Parmaklar',p:['Parmak PA','Parmak lateral','Başparmak AP']}]},
@@ -591,7 +623,7 @@ $$('#segSex button,#segSex2 button').forEach(b=>b.onclick=()=>setSex(b.dataset.v
 /* ---------- BÖLGE ---------- */
 // Omuz: orijin sağ humerus başı. Toraks: orijin karina (göğüs BT'si bu çerçevede dışa aktarıldı).
 const RG=()=>(PROJ[cur]&&PROJ[cur].reg)||'shoulder';
-const CHS={m:{id:'s1379',label:'Erkek, 66',chest:1,body:[-19.5,21,-12.75,17]},f:{id:'s1384',label:'Kadın, 63',chest:1,body:[-19.25,18.75,-11,11.25]}};
+const CHS={m:{id:'s1379',label:'Erkek, 66',chest:1,stern:[.5,10.7],body:[-19.5,21,-12.75,17]},f:{id:'s1384',label:'Kadın, 63',chest:1,stern:[-1.4,6.9],body:[-19.25,18.75,-11,11.25]}};
 const SUB=sx=>RG()==='chest'?CHS[sx]:SUBJ[sx];
 const KC=[17.2,-7,0]; // 3D modelde karinanın omuz çerçevesindeki yaklaşık yeri (cm)
 /* ---------- GEOMETRİ ---------- */
@@ -602,7 +634,7 @@ const OUT=(()=>{const a=[];for(let i=0;i<48;i++){const th=i/48*2*Math.PI;a.push(
 function outline(){if(RG()!=='chest')return OUT;const b=CHS[SEX].body,cx=(b[0]+b[1])/2,cz=(b[2]+b[3])/2,rx=(b[1]-b[0])/2,rz=(b[3]-b[2])/2;
  const a=[];for(let i=0;i<64;i++){const th=i/64*2*Math.PI;a.push([cx+rx*Math.cos(th),cz+rz*Math.sin(th)])}return a}
 function geom(p){
- const ax=!!(PROJ[cur]&&PROJ[cur].ax);
+ const ax=!!(PROJ[cur]&&PROJ[cur].ax),roll=((PROJ[cur]&&PROJ[cur].roll)||0)*D2R;
  const beta=(ax?p.rot:p.face==='AP'?-p.rot:180+p.rot)*D2R, cb=Math.cos(beta), sb=Math.sin(beta);
  const ch=RG()==='chest';
  const C=ax?[p.cx,0,p.cy]:ch?[p.cx*cb,p.cy,p.cx*sb]:[p.cx,p.cy,0];
@@ -611,9 +643,10 @@ function geom(p){
  const T=[0,0,depth], Dc=[0,depth*Math.tan(a),0], dcr=[0,Math.sin(a),-Math.cos(a)];
  const S=[Dc[0]-dcr[0]*p.sid,Dc[1]-dcr[1]*p.sid,Dc[2]-dcr[2]*p.sid];
  const ds=(PROJ[cur]&&PROJ[cur].dsz)||(ch?[43,35]:[30,24]);const [W,H]=p.det==='land'?ds:[ds[1],ds[0]];
- return {beta,cb,sb,C,T,Dc,S,W,H,mirror:!ax&&p.face==='PA',depth,ax};
+ return {beta,cb,sb,C,T,Dc,S,W,H,mirror:!ax&&p.face==='PA',depth,ax,roll};
 }
 function toPat(g,v,pt){let x=v[0],y=v[1],z=v[2];if(pt){x-=g.T[0];y-=g.T[1];z-=g.T[2]}
+ if(g.roll){const c=Math.cos(g.roll),s=Math.sin(g.roll),t=x;x=t*c+y*s;y=-t*s+y*c}
  let px=g.cb*x-g.sb*z,pz=g.sb*x+g.cb*z; if(g.ax){const t=pz;pz=y;y=-t} if(pt){px+=g.C[0];y+=g.C[1];pz+=g.C[2]} return [px,y,pz]}
 function tub(arm){const tg=(45-arm)*D2R,tl=tg+75*D2R;return [-Math.cos(tg),Math.sin(tg),-Math.cos(tl),Math.sin(tl)]}
 
@@ -857,7 +890,7 @@ $$('#segFace button').forEach(b=>b.onclick=()=>{P.face=b.dataset.v;sync(false)})
 $$('#segDet button').forEach(b=>b.onclick=()=>{P.det=b.dataset.v;tgtKey='';sync(false)});
 $$('#segMode button').forEach(b=>b.onclick=()=>setMode(b.dataset.v,true));
 function syncUI(){
- const ch=RG()==='chest';$('#s_rot').min=ch?-100:-30;$('#s_rot').max=ch?100:75;$('#s_cy').min=ch?-16:-10;$('#s_cy').max=ch?8:10;$('#s_cx').max=ch?10:22;$('#s_arm').closest('.sl').hidden=ch;$('#s_abd').closest('.sl').hidden=ch;
+ const ch=RG()==='chest';$('#s_rot').min=ch?-100:-30;$('#s_rot').max=ch?100:75;$('#s_cy').min=ch?-16:-10;$('#s_cy').max=ch?8:10;$('#s_cx').min=ch?-12:-10;$('#s_cx').max=ch?12:22;$('#s_arm').closest('.sl').hidden=ch;$('#s_abd').closest('.sl').hidden=ch;
  SL.forEach(s=>{$('#s_'+s.k).value=P[s.k];$('#o_'+s.k).textContent=s.f(P[s.k])});
  $$('#segSetup button').forEach(b=>b.classList.toggle('on',b.dataset.v===setup));
  $$('#segFace button').forEach(b=>b.classList.toggle('on',b.dataset.v===P.face));
@@ -869,7 +902,8 @@ let raf=0,fastNext=false;
 function sync(fast){syncUI();fastNext=fast;if(!raf)raf=requestAnimationFrame(()=>{raf=0;redraw(fastNext)})}
 let tgtKey='',tgtC=document.createElement('canvas');
 function target(){return {...tgt(cur),det:P.det}}
-function tgt(id){const t={abd:0,...PROJ[id].t};if(PROJ[id].reg!=='chest'&&CT&&CT.ready(SEX)){const S=SUBJ[SEX];
+function tgt(id){const t={abd:0,...PROJ[id].t};
+ if(PROJ[id].reg==='chest'&&(id==='sternRAO'||id==='sternLat')){const st=CHS[SEX].stern,b=(t.face==='AP'?-t.rot:180+t.rot)*D2R;t.cx=+(st[1]*Math.sin(b)).toFixed(1);t.cy=st[0]}if(PROJ[id].reg!=='chest'&&CT&&CT.ready(SEX)){const S=SUBJ[SEX];
  if(id==='grashey')t.rot=Math.round(S.scap);if(id==='yview'||id==='scapLat')t.rot=Math.round(90-S.scap);
  if(id==='clavAP'||id==='clavAx'){t.cx=S.clav[0];t.cy=S.clav[1]}
  if(id==='scapAP'){t.cx=+(S.cor[0]+3).toFixed(1);t.cy=+(S.cor[1]-5).toFixed(1)}
@@ -1158,19 +1192,20 @@ function make3D(){
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
  cv.addEventListener('wheel',e=>{e.preventDefault();orb.r=Math.max(60,Math.min(900,orb.r*(1+Math.sign(e.deltaY)*.1)));place();draw()},{passive:false});
  function draw(){rd.render(sc,cam)}
- function pose(O,I,b,p,g){O.position.set(...g.T);if(g.ax)O.rotation.set(-Math.PI/2,g.beta,0,'YXZ');else O.rotation.set(0,g.beta,0,'XYZ');I.position.set(-g.C[0],-g.C[1],-g.C[2]);
+ function pose(O,I,b,p,g){O.position.set(...g.T);if(g.ax)O.rotation.set(-Math.PI/2,g.beta,0,'YXZ');else if(g.roll)O.rotation.set(0,g.beta,g.roll,'ZYX');else O.rotation.set(0,g.beta,0,'XYZ');I.position.set(-g.C[0],-g.C[1],-g.C[2]);
   const ch=RG()==='chest';b.g.position.set(ch?-KC[0]:0,ch?-KC[1]:0,ch?-KC[2]:0);
   if(b.human){const T0=PROJ[cur].t,near=p.face===T0.face&&Math.abs(p.rot-T0.rot)<=30,pz=ch&&near?(PROJ[cur].pose||'hips'):'side';b.setPose(pz);b.setArm(p.arm,ch?0:p.abd);return}b.hand.rotation.y=-2*p.arm*D2R;b.epi.rotation.y=(45-p.arm)*D2R}
  function anchorOff(g,tab){ // hasta merkezini dünyada sabitle
   const A0=(RG()==='chest'?new T3.Vector3(0,-13,1):new T3.Vector3(17,-20,1)).sub(V(g.C));
   if(g.ax){const A=A0.applyEuler(new T3.Euler(-Math.PI/2,g.beta,0,'YXZ')).add(V(g.T));return new T3.Vector3(-A.x,90.5+g.C[2],-A.z)}
+  if(g.roll){const A=A0.applyEuler(new T3.Euler(0,g.beta,g.roll,'ZYX')).add(V(g.T));return new T3.Vector3(-A.x,81+CHS[SEX].body[1]-g.C[0],-A.z)}
   const A=A0.applyAxisAngle(Y,g.beta).add(V(g.T));
   if(!tab)return new T3.Vector3(-A.x,141+P.cy,-A.z);
   return new T3.Vector3(-A.x,80,A.y-20);
  }
  function update(){
   if(!bd)return;
-  const g=geom(P),tab=setup==='table'&&!g.ax;cv.style.transform=SIDE==='L'&&RG()!=='chest'?'scaleX(-1)':'';
+  const g=geom(P),tab=(setup==='table'||!!PROJ[cur].tab)&&!g.ax&&!g.roll;cv.style.transform=SIDE==='L'&&RG()!=='chest'?'scaleX(-1)':'';
   imgG.rotation.set(tab?-Math.PI/2:0,0,0);imgG.position.copy(anchorOff(g,tab));imgG.updateMatrixWorld(true);
   pose(pO,pI,bd,P,g);
   gO.visible=ghost;if(ghost){const t=target(),gt2=geom(t);pose(gO,gI,gb,t,gt2);
@@ -1183,7 +1218,7 @@ function make3D(){
   if(ctHum){const ax=V(SUBJ[SEX].axd).normalize();ctHum.quaternion.setFromAxisAngle(ax,P.arm*D2R).premultiply(new T3.Quaternion().setFromAxisAngle(new T3.Vector3(0,0,1),-(P.abd||0)*D2R))}
   const tb=tub(P.arm);gt.position.set(tb[0]*1.9,.6,tb[1]*1.9);
   det.position.set(g.Dc[0],g.Dc[1],0);dh.scale.set(g.W+10,g.H+10,5);dh.position.z=-2.6;da.scale.set(g.W,g.H,1);xh.scale.set(g.W,g.H,1);
-  stand.visible=!tab&&!g.ax;table.visible=tab||g.ax;
+  stand.visible=!tab&&!g.ax;table.visible=tab||g.ax||!!g.roll;table.rotation.y=g.roll?Math.PI/2:0;table.position.set(g.roll?-40:0,0,0);
   if(!tab){const fy=-imgG.position.y;col.position.set(g.Dc[0]+30,fy+115,-8);base.position.set(g.Dc[0]+30,fy+2,-8);car.position.set(g.Dc[0]+20,g.Dc[1],-7)}
   else{det.position.z=-5}
   tube.position.set(...g.S);tube.lookAt(imgG.localToWorld(V(g.Dc)));
